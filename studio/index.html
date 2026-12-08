@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c2227">
+<title>Mapové studio | Mapová archeologie</title>
+<link rel="icon" href="/assets/logo-lma.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#0c2227;--panel:#153136;--line:#425b59;--text:#f4f5eb;--muted:#bfd1ca;--gold:#dfb64b}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--text)}
+a{color:var(--gold)}button,input,select{font:inherit}button,select,input[type=file]{max-width:100%}button{cursor:pointer}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+header{height:66px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;color:var(--text);font-weight:750;text-decoration:none}.brand img{width:37px;height:37px}header small{color:var(--muted)}
+main{display:grid;grid-template-columns:310px minmax(0,1fr);height:calc(100dvh - 66px)}
+aside{padding:18px;overflow:auto;background:var(--panel);border-right:1px solid var(--line)}
+h1{font:700 26px/1.15 Georgia,serif;margin:0 0 8px}h2{font-size:15px;margin:0 0 10px;color:var(--gold)}
+section{border-bottom:1px solid var(--line);padding:0 0 19px;margin:0 0 19px}.muted{color:var(--muted);font-size:12px;margin:4px 0 12px}
+.field{display:grid;gap:5px;margin:10px 0}label{font-size:13px;font-weight:650}select,input[type=file]{width:100%;background:#10282b;color:var(--text);border:1px solid #526866;border-radius:8px;padding:9px}
+input[type=range]{width:100%;accent-color:var(--gold)}
+.btn{padding:9px 11px;background:#274546;color:var(--text);border:1px solid #67807c;border-radius:8px;font-size:13px;min-height:40px}
+.btn.primary{background:var(--gold);color:#152522;border-color:var(--gold);font-weight:750}.btn:hover{filter:brightness(1.13)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.layer{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #ffffff15}.layer label{font-weight:500;flex:1;overflow-wrap:anywhere}
+#map{height:100%;width:100%;background:#dae4dc}.map-shell{position:relative;min-width:0;min-height:300px}
+#status{position:absolute;z-index:500;left:12px;bottom:22px;max-width:min(550px,calc(100% - 24px));background:#0d2525e8;color:#fff;padding:7px 12px;border:1px solid #ffffff3b;border-radius:8px;font-size:12px;pointer-events:none}
+.leaflet-popup-content{overflow-wrap:anywhere}
+@media(max-width:760px){header{height:auto;min-height:60px;padding:8px 12px}header small{display:none}main{height:auto;display:flex;flex-direction:column}aside{max-height:42dvh;min-height:230px;border-right:0;border-bottom:1px solid var(--line)}.map-shell{height:58dvh;min-height:340px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/"><img src="/assets/logo-lma.svg" alt="">Mapová archeologie</a><small>Mapové studio · pracovní verze 1.0</small><a href="/">← Atlas hradišť</a></header>
+<main>
+<aside aria-label="Nástroje mapového studia">
+<h1>Mapové studio</h1><p class="muted">Mapové podklady, vlastní nálezy a archeologické vrstvy na jednom místě.</p>
+<section><h2>Mapový styl</h2>
+<div class="field"><label for="basemap">Podkladová mapa</label>
+<select id="basemap"><option value="atlas">Atlas (Carto Voyager)</option><option value="osm">OpenStreetMap</option><option value="sat">Letecký podklad (Esri)</option></select></div>
+<p class="muted">Podklady jsou internetové služby třetích stran. Přesné archeologické modely ani LiDAR tato verze zatím nepřidává.</p></section>
+<section><h2>Vrstvy</h2>
+<div class="layer"><input id="showGeo" type="checkbox" checked><label for="showGeo">Importované GeoJSON</label></div>
+<div class="layer"><input id="showPins" type="checkbox" checked><label for="showPins">Vlastní body</label></div>
+<div class="field"><label for="opacity">Průhlednost GeoJSON <output id="opacityValue">85 %</output></label><input id="opacity" type="range" min="0" max="100" value="85"></div>
+<div class="field"><label for="geoFile">Načíst vlastní GeoJSON</label><input type="file" id="geoFile" accept=".geojson,.json,application/geo+json,application/json"></div>
+<p class="muted">Podporuje GeoJSON FeatureCollection, Feature a geometrii. Soubor se zpracuje jen ve vašem prohlížeči.</p></section>
+<section><h2>Terénní poznámky</h2>
+<button class="btn primary" id="addPin" type="button">+ Umístit bod do mapy</button>
+<p class="muted">Po zapnutí klikněte na mapu. Body a importovaná data lze exportovat do GeoJSON.</p>
+<div class="controls"><button class="btn" id="export" type="button">Export GeoJSON</button><button class="btn" id="clear" type="button">Smazat vlastní body</button></div></section>
+<section><h2>Sdílení pohledu</h2><div class="controls"><button class="btn" id="share" type="button">Kopírovat odkaz</button><button class="btn" id="reset" type="button">Výchozí pohled</button></div>
+<p class="muted">Odkaz ukládá pozici mapy, přiblížení a vybraný styl. Importovaný GeoJSON ani vlastní body se do odkazu neposílají.</p></section>
+<p class="muted">© přispěvatelé OpenStreetMap · Carto · Esri a další držitelé práv k podkladům. Podrobnosti jsou v atribuci mapy.</p>
+</aside>
+<div class="map-shell"><div id="map" aria-label="Interaktivní mapa České republiky"></div><div id="status" role="status" aria-live="polite">Vyberte podklad nebo načtěte GeoJSON.</div></div>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)}, status=$("status");
+function say(s){status.textContent=s}
+var defaults={lat:49.82,lng:15.47,z:7,style:"atlas"};
+function parseHash(){try{var p=new URLSearchParams(location.hash.slice(1));var lat=Number(p.get("lat")),lng=Number(p.get("lng")),z=Number(p.get("z")),style=p.get("style");if(!p.has("lat")||!Number.isFinite(lat)||!Number.isFinite(lng)||!Number.isFinite(z)||Math.abs(lat)>90||Math.abs(lng)>180||z<2||z>19)return defaults;return{lat:lat,lng:lng,z:z,style:["atlas","osm","sat"].includes(style)?style:"atlas"}}catch(e){return defaults}}
+var initial=parseHash();
+var map=L.map("map",{zoomControl:true,preferCanvas:true}).setView([initial.lat,initial.lng],initial.z);
+L.control.scale({metric:true,imperial:false}).addTo(map);
+var layers={
+atlas:L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{maxZoom:19,subdomains:"abcd",attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}),
+osm:L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}),
+sat:L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:'Tiles &copy; Esri — Esri, Maxar, Earthstar Geographics, GIS User Community'})
+};
+var current=initial.style;layers[current].addTo(map);$("basemap").value=current;
+var geo=L.geoJSON(null,{style:function(){return{color:"#e5b748",weight:3,fillColor:"#dfb64b",fillOpacity:.2,opacity:.85}},pointToLayer:function(f,ll){return L.circleMarker(ll,{radius:7,color:"#dfb64b",fillColor:"#dfb64b",fillOpacity:.75})},onEachFeature:function(f,layer){var props=f.properties||{};var name=String(props.name||props.nazev||props.title||"Archeologická vrstva");layer.bindPopup(document.createTextNode(name))}}).addTo(map);
+var pins=L.featureGroup().addTo(map);var pinMode=false;
+function updateHash(){var c=map.getCenter();var p=new URLSearchParams({lat:c.lat.toFixed(5),lng:c.lng.toFixed(5),z:String(map.getZoom()),style:current});history.replaceState(null,"","#"+p.toString())}
+map.on("moveend",updateHash);
+$("basemap").addEventListener("change",function(){map.removeLayer(layers[current]);current=this.value;layers[current].addTo(map);updateHash();say("Podklad změněn.")});
+$("showGeo").addEventListener("change",function(){if(this.checked)geo.addTo(map);else map.removeLayer(geo)});
+$("showPins").addEventListener("change",function(){if(this.checked)pins.addTo(map);else map.removeLayer(pins)});
+$("opacity").addEventListener("input",function(){var a=Number(this.value)/100;$("opacityValue").textContent=this.value+" %";geo.setStyle({opacity:a,fillOpacity:a*.24});geo.eachLayer(function(layer){if(layer instanceof L.CircleMarker)layer.setStyle({fillOpacity:a*.8})})});
+$("geoFile").addEventListener("change",async function(){var f=this.files&&this.files[0];if(!f)return;if(f.size>15*1024*1024){say("Soubor je větší než 15 MB.");return}try{var data=JSON.parse(await f.text());if(!data||!["Feature","FeatureCollection","Point","MultiPoint","LineString","MultiLineString","Polygon","MultiPolygon","GeometryCollection"].includes(data.type))throw Error("Neplatný typ GeoJSON");var fresh=L.geoJSON(data);geo.clearLayers();geo.addData(data);if(geo.getLayers().length&&geo.getBounds().isValid())map.fitBounds(geo.getBounds(),{padding:[35,35],maxZoom:15});$("showGeo").checked=true;geo.addTo(map);$("opacity").dispatchEvent(new Event("input"));say("GeoJSON načten: "+geo.getLayers().length+" objektů.")}catch(e){say("GeoJSON nelze načíst: "+e.message)}finally{this.value=""}});
+$("addPin").addEventListener("click",function(){pinMode=!pinMode;this.textContent=pinMode?"Zrušit umístění bodu":"+ Umístit bod do mapy";say(pinMode?"Klikněte na požadované místo v mapě.":"Umísťování bodu vypnuto.")});
+map.on("click",function(e){if(!pinMode)return;var name=prompt("Název bodu:","Terénní poznámka");if(name!==null){var safe=String(name).trim().slice(0,150)||"Terénní poznámka";var m=L.marker(e.latlng);m.feature={type:"Feature",properties:{name:safe,source:"Mapové studio"},geometry:{type:"Point",coordinates:[e.latlng.lng,e.latlng.lat]}};m.bindPopup(document.createTextNode(safe));pins.addLayer(m);$("showPins").checked=true;pins.addTo(map);say("Bod přidán: "+safe)}pinMode=false;$("addPin").textContent="+ Umístit bod do mapy"});
+$("clear").addEventListener("click",function(){if(!pins.getLayers().length)return;if(confirm("Smazat všechny vlastní body?")){pins.clearLayers();say("Vlastní body smazány.")}});
+$("export").addEventListener("click",function(){var features=[];geo.eachLayer(function(l){if(l.feature)features.push(l.feature)});pins.eachLayer(function(l){if(l.feature)features.push(l.feature)});if(!features.length){say("Pro export nejprve načtěte GeoJSON nebo vložte bod.");return}var data=JSON.stringify({type:"FeatureCollection",features:features},null,2);var url=URL.createObjectURL(new Blob([data],{type:"application/geo+json"}));var a=document.createElement("a");a.href=url;a.download="mapova-archeologie-vrstvy.geojson";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000);say("GeoJSON exportován.")});
+$("share").addEventListener("click",async function(){updateHash();try{await navigator.clipboard.writeText(location.href);say("Odkaz na mapový pohled zkopírován.")}catch(e){say("Odkaz můžete zkopírovat z adresního řádku prohlížeče.")}});
+$("reset").addEventListener("click",function(){$("basemap").value="atlas";$("basemap").dispatchEvent(new Event("change"));map.setView([defaults.lat,defaults.lng],defaults.z)});
+window.addEventListener("hashchange",function(){var h=parseHash();if(h.style!==current){$("basemap").value=h.style;$("basemap").dispatchEvent(new Event("change"))}map.setView([h.lat,h.lng],h.z)});
+})();
+</script>
+</body></html>
