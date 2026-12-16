@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hradiště Kal – 3D rekonstrukce</title>
+<meta name="description" content="Interaktivní hypotetická rekonstrukce hradiště Kal na podkladu DMR 5G.">
+<style>
+:root{color-scheme:dark;--panel:rgba(18,20,16,.84);--ink:#f1ece0;--mut:#c9c1ad;--acc:#e0b57a;--line:rgba(241,236,224,.16)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#1b1f18;color:var(--ink);font:16px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>.atlas-back{display:block;color:#e0b57a;font-size:13px;text-decoration:none;margin-bottom:8px}.model-note{font-size:12px;color:#e0b57a;margin:5px 0;letter-spacing:.04em}#info{background:rgba(15,35,32,.93)}@media(max-width:760px){#info h1{font-size:24px}#info details{margin-top:4px}#info ul{max-height:24vh}#bar{gap:2px 6px;padding:4px;max-width:calc(100vw - 12px)}#bar button,#state button{font-size:12px;padding:5px 7px;min-height:38px}#bar input[type=range]{width:90px}#state{bottom:112px}#hint{bottom:164px}#pad{bottom:166px}#banner{bottom:210px}}</style></head>
+<body>
+
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#1b1f18;z-index:20;text-align:center;padding:24px}
+#load h2{font:700 clamp(30px,6vw,46px)/1.05 Alegreya,serif;margin:0 0 10px}
+#load p{color:var(--mut);margin:0}
+#load .bar{width:min(320px,70vw);height:4px;background:var(--line);margin:18px auto 0;border-radius:2px;overflow:hidden}
+#load .bar i{display:block;height:100%;width:30%;background:var(--acc);animation:ld 1.4s ease-in-out infinite alternate}
+@keyframes ld{to{transform:translateX(233%)}}
+</style>
+<canvas id="c"></canvas>
+<div id="load"><div><h2>Hradiště Kal</h2><p id="lmsg">Načítám 3D engine…</p><div class="bar"><i></i></div></div></div>
+
+<style>
+.ui{position:fixed;z-index:5}
+#info{top:12px;left:12px;width:min(360px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;backdrop-filter:blur(6px)}
+#info h1{font:700 clamp(28px,4.4vw,38px)/1.05 Alegreya,serif;margin:0}
+#info .sub{color:var(--mut);margin:4px 0 0}
+#info details{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+#info summary{cursor:pointer;color:var(--acc);font-weight:500;min-height:32px;display:flex;align-items:center}
+#info ul{margin:6px 0 0;padding-left:18px;max-height:42vh;overflow:auto}
+#info li{margin:6px 0;font-size:15px}
+#info small{display:block;color:var(--mut);font-size:13px;margin-top:10px;line-height:1.4}
+#state{top:12px;right:12px;display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;gap:4px}
+#state button,.bb button{background:none;border:0;border-radius:7px;padding:8px 12px;min-height:44px;white-space:nowrap}
+#state button[aria-pressed=true],.bb button[aria-pressed=true]{background:var(--acc);color:#1d1a13;font-weight:700}
+#bar{left:50%;bottom:12px;transform:translateX(-50%);display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;width:max-content;max-width:calc(100vw - 24px);justify-content:center}
+.bb{display:flex;gap:4px}
+#bar label{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mut)}
+#bar input[type=range]{width:140px;accent-color:var(--acc);height:32px}
+#tm{color:var(--ink);font-variant-numeric:tabular-nums;width:3.2em}
+#lbt,.qb{background:none;border:1px solid var(--line);border-radius:7px;padding:8px 12px;min-height:44px}
+#fbt[aria-pressed=true]{background:var(--acc);color:#1d1a13;font-weight:700}
+#hint{left:50%;bottom:84px;transform:translateX(-50%);background:var(--panel);border-radius:8px;padding:6px 12px;font-size:14px;color:var(--mut);text-align:center;max-width:calc(100vw - 24px);pointer-events:none;transition:opacity .6s}
+#banner{left:50%;top:76px;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));background:rgba(70,22,12,.86);border:1px solid rgba(255,160,110,.35);border-radius:10px;padding:10px 14px;font-size:15px;display:none}
+@media(max-width:760px){#info{width:calc(100vw - 24px);padding:10px 12px}#info .sub{font-size:14px}#state{top:auto;bottom:76px;right:50%;transform:translateX(50%)}#hint{bottom:136px}#banner{top:auto;bottom:190px}}
+</style>
+<section id="info" class="ui">
+  <a class="atlas-back" href="../../atlas/kal.html">← Mapová archeologie · detail Kalu</a><h1>Hradiště Kal</h1><p class="model-note">Hypotetická historická rekonstrukce</p>
+  <p class="sub" id="sub">Rekonstrukce kolem roku 790 · terén z DMR 5G</p>
+  <details id="facts">
+    <summary>Co o hradišti víme</summary>
+    <ul>
+      <li>Podle DMR 5G má plošina uvnitř hradby asi 6,2 ha (zhruba 315 × 330 m) a nejvyšší bod 488,9 m. Literatura uvádí pro akropoli i s valy 7,1 ha.</li>
+      <li>Akropoli na vrchu Vala plošinu chrání na západě, jihu a východě příkré svahy, z těch stran vypadá jako stolová hora.</li>
+      <li>Širší komplex se sousedním vrchem Hradiště (484 m) a sedlem mohl podle interpretace přesahovat 30 ha; současnost všech částí není doložena.</li>
+      <li>Na přístupové severní straně je opevnění zdvojené: vnější příkop a val, pak vnitřní příkop, berma a val.</li>
+      <li>Vnitřní val měl čelní zeď z pískovce kladeného na sucho a za ní dřevěný rošt vyplněný hlínou.</li>
+      <li>Opevnění vzniklo v pozdní době bronzové. Slované ho ve 2. polovině 8. století obnovili a opevnili i jižní stranu.</li>
+      <li>Nálezy jsou interpretovány jako doklad násilného zániku na přelomu 8. a 9. století: přes 106 železných šipek, sekery a avarská kování koní a opasků.</li>
+    </ul>
+    <small>Terén: DMR 5G ČÚZK, výřez 1,2 × 1,2 km z nástroje lidar3d (S-JTSK), převzorkovaný na 1,2 m. Toky jsou spočítané z odtoku, dnešní les z drsnosti terénu. Domy, brána, ochoz a dvorec na Kolečku jsou rekonstrukční hypotéza.</small>
+  <small>Odborný podklad nálezů dle dodané aplikace: Hasil–Profantová–Levá (2020), obr. 17. Přenos do modelu a uváděná přesnost ±10–15 m nebyly nezávisle ověřeny. <a style="color:var(--acc)" href="../../atlas/kal.html#reserse">Literatura a kontext lokality</a>.</small></details>
+</section>
+
+<div id="state" class="ui" role="group" aria-label="Období">
+  <button data-s="790" aria-pressed="true">Kolem 790</button>
+  <button data-s="war" aria-pressed="false">Dobytí</button>
+  <button data-s="now" aria-pressed="false">Dnes</button>
+</div>
+
+<div id="banner" class="ui">Přelom 8. a 9. století: hypotetické zobrazení násilného zániku. Archeologové tu našli přes 106 trojbřitých šipek, sekery a bronzová kování avarského typu. Původ a identitu útočníků nelze bezpečně určit pouze podle typu nalezených kování. Zobrazený průběh je hypotetický.</div>
+
+<div id="hint" class="ui">Táhni myší nebo prstem pro otáčení · kolečkem nebo dvěma prsty přiblížíš · klikni na popisek</div>
+
+<div id="bar" class="ui">
+  <div class="bb" role="group" aria-label="Pohled">
+    <button id="bAir" aria-pressed="true">Letecký pohled</button>
+    <button id="bWalk" aria-pressed="false">Procházka</button>
+  </div>
+  <label for="time">Čas <input id="time" type="range" min="5" max="21" step="0.1" value="15.5"><span id="tm">15:30</span></label>
+  <button id="lbt" aria-pressed="true">Popisky</button>
+  <button id="fbt" class="qb" aria-pressed="true">Nálezy a útok</button>
+  <button id="qbt" class="qb" aria-pressed="true">Kvalita: vysoká</button>
+</div>
+
+<style>
+#labels{position:fixed;inset:0;pointer-events:none;z-index:3}
+.lab{position:absolute;left:0;top:0;transform:translate(-50%,-100%);pointer-events:auto;background:rgba(18,20,16,.8);border:1px solid rgba(224,181,122,.55);color:var(--ink);border-radius:6px;padding:4px 9px;font-size:14px;white-space:nowrap;min-height:30px}
+.lab::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:14px;background:rgba(224,181,122,.8)}
+#card{right:12px;top:76px;width:min(340px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:none}
+#card h3{font:700 22px/1.1 Alegreya,serif;margin:0 30px 6px 0}
+#card p{margin:0;font-size:15px}
+#card button{position:absolute;right:6px;top:4px;background:none;border:0;font-size:22px;width:44px;height:44px}
+#pad{left:14px;bottom:84px;display:none;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:6px}
+#pad button{background:var(--panel);border:1px solid var(--line);border-radius:10px;font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none}
+#pad .u{grid-column:2}#pad .l{grid-column:1;grid-row:2}#pad .d{grid-column:2;grid-row:2}#pad .r{grid-column:3;grid-row:2}
+@media(max-width:760px){#card{top:auto;bottom:136px}#pad{bottom:140px}}
+</style>
+<div id="labels"></div>
+<style>
+#flegend{left:12px;bottom:84px;width:min(250px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px}
+#flegend h4{margin:0 0 4px;font:700 15px/1.2 Alegreya,serif}
+#flegend ul{list-style:none;margin:0;padding:0;columns:1}
+#flegend li{display:flex;gap:6px;align-items:baseline;line-height:1.5}#flegend li i{font-style:normal;width:14px;text-align:center}#flegend li b{margin-left:auto;font-weight:500;color:var(--mut)}
+#flegend p{margin:6px 0 0;color:var(--mut);font-size:12px;line-height:1.35}
+#flegend .ar{color:#ff6a50;font-weight:700}
+@media(max-width:760px){#flegend{display:none!important}}
+</style>
+<section id="flegend" class="ui"><h4>Nálezy z výzkumu</h4><ul></ul><p><span class="ar">➜</span> hypotetické směry útoku</p><p>Hasil, Profantová, Levá 2020, obr. 17, přeneseno do DMR 5G (přesnost asi ±10–15 m).</p></section>
+<div id="card" class="ui" role="dialog" aria-live="polite"><button id="cx" aria-label="Zavřít">×</button><h3 id="ct"></h3><p id="cp"></p></div>
+<div id="pad" class="ui" aria-label="Ovládání chůze">
+  <button class="u" data-k="f" aria-label="Vpřed">▲</button>
+  <button class="l" data-k="l" aria-label="Vlevo">◀</button>
+  <button class="d" data-k="b" aria-label="Vzad">▼</button>
+  <button class="r" data-k="r" aria-label="Vpravo">▶</button>
+</div>
+
+<script src="lib/kal_data.js"></script>
+<script src="lib/babylon.js"></script>
+<script src="lib/babylon.skyMaterial.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+if(!window.BABYLON){$('#lmsg').textContent='3D engine se nepodařilo načíst. Zkus stránku obnovit.';throw new Error('no babylon')}
+
+/* ---------- načtení DMR 5G ---------- */
+async function loadAll(){
+  $('#lmsg').textContent='Načítám výškový model DMR 5G…';
+  const data=window.KAL_DATA||await (await fetch('kal_data.json')).json();
+  const r=await fetch(window.KAL_PNG||'kal_dmr.png');const total=+r.headers.get('Content-Length')||0;
+  const rd=r.body.getReader();const chunks=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;
+    $('#lmsg').textContent=`Načítám výškový model DMR 5G… ${(got/1048576).toFixed(1)}${total?' / '+(total/1048576).toFixed(1):''} MB`}
+  const blob=new Blob(chunks,{type:'image/png'});
+  const bmp=await createImageBitmap(blob,{colorSpaceConversion:'none',premultiplyAlpha:'none'});
+  const cv=document.createElement('canvas');cv.width=bmp.width;cv.height=bmp.height;
+  const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(bmp,0,0);
+  const px=cx.getImageData(0,0,cv.width,cv.height).data;
+  $('#lmsg').textContent='Stavím krajinu…';
+  await new Promise(r=>setTimeout(r,40));
+  build(data,px);
+}
+loadAll().catch(e=>{console.error(e);$('#lmsg').textContent='Výškový model se nepodařilo načíst: '+e.message});
+
+function build(D,px){
+const N=D.size,RES=D.res,HALF=N*RES/2;
+const HG=new Float32Array(N*N),FO=new Uint8Array(N*N);
+for(let i=0,j=0;i<N*N;i++,j+=4){HG[i]=(px[j]*256+px[j+1])/100+D.base-400;FO[i]=px[j+2]}
+/* scéna: x = východ, z = sever, y = nadmořská výška − 400 m; střed výřezu = 0,0 */
+const gx=x=>(x-RES/2)/RES+N/2, gy=z=>N/2-(z+RES/2)/RES;
+function H(x,z){let u=Math.max(0,Math.min(N-1.001,gx(x))),v=Math.max(0,Math.min(N-1.001,gy(z)));const i=u|0,j=v|0,fu=u-i,fv=v-j,k=j*N+i;
+  return HG[k]*(1-fu)*(1-fv)+HG[k+1]*fu*(1-fv)+HG[k+N]*(1-fu)*fv+HG[k+N+1]*fu*fv}
+const grid=(A,x,z)=>{const u=Math.round(gx(x)),v=Math.round(gy(z));if(u<0||v<0||u>=N||v>=N)return 0;return A[v*N+u]};
+function slope(x,z){const e=3;return Math.hypot(H(x+e,z)-H(x-e,z),H(x,z+e)-H(x,z-e))/(2*e)}
+const hash=(i,j)=>{const h=Math.sin(i*127.1+j*311.7)*43758.5453;return h-Math.floor(h)};
+function vn(x,z){const i=Math.floor(x),j=Math.floor(z),fx=x-i,fz=z-j,u=fx*fx*(3-2*fx),v=fz*fz*(3-2*fz),a=hash(i,j),b=hash(i+1,j),c=hash(i,j+1),d=hash(i+1,j+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+const segD=(x,z,ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-ax-dx*t,z-az-dz*t)};
+
+/* hradba z dat: body na hřebeni valu, normála ven */
+const RING=D.ring.map(([x,z,nx,nz])=>({x,z,nx,nz}));
+const G=RING[D.gate];
+let cxm=0,czm=0;RING.forEach(r=>{cxm+=r.x;czm+=r.z});cxm/=RING.length;czm/=RING.length;
+/* masky: uvnitř hradby, pás valu, okolí potoků */
+function mask(draw){const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle=g.strokeStyle='#fff';draw(g);const d=g.getImageData(0,0,N,N).data,m=new Uint8Array(N*N);for(let i=0;i<N*N;i++)m[i]=d[i*4];return m}
+const ringPath=g=>{g.beginPath();RING.forEach((r,i)=>i?g.lineTo(gx(r.x),gy(r.z)):g.moveTo(gx(r.x),gy(r.z)));g.closePath()};
+const INSIDE=mask(g=>{ringPath(g);g.fill()});
+const BAND=mask(g=>{ringPath(g);g.lineWidth=13;g.stroke()});
+const NEAR=mask(g=>{ringPath(g);g.lineWidth=26;g.stroke()});
+const CLEAR=mask(g=>{ringPath(g);g.lineWidth=60;g.stroke()});
+const STREAMS=D.streams.filter(s=>Math.max(...s.slice(0,-1).map(p=>p[2]))>=2500).map(s=>{
+  const sm=s.map((p,i)=>{let x=0,z=0,n=0;for(let k=-2;k<=2;k++){const q=s[Math.max(0,Math.min(s.length-1,i+k))];x+=q[0];z+=q[1];n++}return [x/n,z/n,p[2]]});sm[0]=s[0].slice();sm[sm.length-1]=s[s.length-1].slice();return sm});
+const WET=mask(g=>{g.lineCap='round';STREAMS.forEach(s=>{g.lineWidth=14+Math.min(16,s[s.length-1][2]/1500);g.beginPath();s.forEach((p,i)=>i?g.lineTo(gx(p[0]),gy(p[1])):g.moveTo(gx(p[0]),gy(p[1])));g.stroke()})});
+const inside=(x,z)=>grid(INSIDE,x,z)>127, band=(x,z)=>grid(BAND,x,z)>127, near=(x,z)=>grid(NEAR,x,z)>127, wet=(x,z)=>grid(WET,x,z)>127;
+const forestNow=(x,z)=>grid(FO,x,z)>110;
+/* nejvyšší bod akropole = Na Kolečku */
+let KX=cxm,KZ=czm,KH=-1e9;for(let v=0;v<N;v+=2)for(let u=0;u<N;u+=2){const k=v*N+u;if(INSIDE[k]>127&&HG[k]>KH){KH=HG[k];KX=(u-N/2)*RES+RES/2;KZ=(N/2-v)*RES-RES/2}}
+/* vrch Hradiště = nejvyšší bod severní poloviny */
+let HX=0,HZ=0,HH=-1e9;for(let v=0;v<N*.45;v+=2)for(let u=0;u<N;u+=2){const k=v*N+u;if(HG[k]>HH){HH=HG[k];HX=(u-N/2)*RES+RES/2;HZ=(N/2-v)*RES-RES/2}}
+
+/* ---------- engine a scéna ---------- */
+const canvas=$('#c');
+const engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:false});
+engine.setHardwareScalingLevel(1/Math.min(window.devicePixelRatio||1,1.5));
+const scene=new BABYLON.Scene(engine);
+scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogDensity=.0006;
+
+const arc=new BABYLON.ArcRotateCamera('arc',-1.95,1.0,620,new BABYLON.Vector3(cxm+40,H(cxm,czm)-6,czm+150),scene);
+arc.lowerRadiusLimit=30;arc.upperRadiusLimit=1800;arc.upperBetaLimit=1.48;arc.wheelPrecision=.7;arc.pinchPrecision=.4;arc.panningSensibility=10;arc.minZ=1;arc.maxZ=9000;
+arc.attachControl(canvas,true);
+const walk=new BABYLON.FreeCamera('walk',new BABYLON.Vector3(0,90,0),scene);
+walk.minZ=.25;walk.maxZ=9000;walk.fov=.95;walk.inputs.clear();
+scene.activeCamera=arc;
+
+const sun=new BABYLON.DirectionalLight('sun',new BABYLON.Vector3(-.5,-1,.3),scene);
+const hemi=new BABYLON.HemisphericLight('hemi',new BABYLON.Vector3(0,1,0),scene);
+hemi.groundColor=new BABYLON.Color3(.28,.27,.22);
+const sky=new BABYLON.SkyMaterial('sky',scene);sky.backFaceCulling=false;sky.useSunPosition=true;sky.turbidity=5;sky.rayleigh=1.6;sky.luminance=.9;sky.mieDirectionalG=.85;
+const skyBox=BABYLON.MeshBuilder.CreateBox('sb',{size:8000},scene);skyBox.material=sky;skyBox.infiniteDistance=true;skyBox.applyFog=false;
+
+/* procedurální textury */
+function tex(name,size,draw){const t=new BABYLON.DynamicTexture(name,{width:size,height:size},scene,true);const c=t.getContext();draw(c,size);t.update();t.wrapU=t.wrapV=1;t.anisotropicFilteringLevel=8;return t}
+const rnd=(a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(7919);
+const tGround=()=>tex('tg',512,(c,s)=>{c.fillStyle='#d8d8d8';c.fillRect(0,0,s,s);for(let i=0;i<9000;i++){const v=150+rnd()*105|0;c.fillStyle=`rgb(${v},${v},${v})`;c.fillRect(rnd()*s,rnd()*s,1+rnd()*3,1+rnd()*3)}});
+const tStone=()=>tex('ts',256,(c,s)=>{c.fillStyle='#6d6250';c.fillRect(0,0,s,s);let y=0;while(y<s){const h=18+rnd()*22;let x=-rnd()*40;while(x<s){const w=30+rnd()*50,v=rnd()*40;c.fillStyle=`rgb(${168+v|0},${150+v|0},${118+v*.8|0})`;c.fillRect(x+2,y+2,w-3,h-3);x+=w}y+=h}});
+const tWood=()=>tex('tw',256,(c,s)=>{for(let x=0;x<s;x+=21){const v=rnd()*30;c.fillStyle=`rgb(${112+v|0},${82+v|0},${52+v*.6|0})`;c.fillRect(x,0,21,s);c.fillStyle='rgba(40,25,12,.6)';c.fillRect(x,0,2,s);for(let k=0;k<6;k++){c.fillStyle='rgba(60,40,20,.25)';c.fillRect(x+4+rnd()*12,rnd()*s,1,30+rnd()*60)}}});
+const tLog=()=>tex('tl',256,(c,s)=>{for(let y=0;y<s;y+=32){const v=rnd()*28;const g=c.createLinearGradient(0,y,0,y+32);g.addColorStop(0,'#3d2a17');g.addColorStop(.25,`rgb(${120+v|0},${88+v|0},${56+v|0})`);g.addColorStop(.75,`rgb(${104+v|0},${74+v|0},${46+v|0})`);g.addColorStop(1,'#33230f');c.fillStyle=g;c.fillRect(0,y,s,32)}});
+const tThatch=()=>tex('tt',256,(c,s)=>{c.fillStyle='#8a7346';c.fillRect(0,0,s,s);for(let i=0;i<5000;i++){const v=rnd()*60;c.strokeStyle=`rgba(${150+v|0},${126+v|0},${78+v*.6|0},.7)`;c.beginPath();const x=rnd()*s,y=rnd()*s;c.moveTo(x,y);c.lineTo(x+(rnd()-.5)*4,y+10+rnd()*14);c.stroke()}for(let y=0;y<s;y+=32){c.fillStyle='rgba(50,38,20,.35)';c.fillRect(0,y,s,3)}});
+const tPuff=tex('tp',64,(c,s)=>{const g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.5,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,s,s)});tPuff.hasAlpha=true;
+const mat=(n,t,us=1,vs=1,spec=0)=>{const m=new BABYLON.StandardMaterial(n,scene);if(t){const tt=t();tt.uScale=us;tt.vScale=vs;m.diffuseTexture=tt}m.specularColor=new BABYLON.Color3(spec,spec,spec);return m};
+
+/* ---------- kvalita ---------- */
+let HQ=!matchMedia('(pointer:coarse)').matches;
+try{const q=localStorage.getItem('kalHQ');if(q!==null)HQ=q==='1'}catch(e){}
+/* ---------- materiál terénu: míchání textur podle splat mapy (plugin do StandardMaterial) ---------- */
+const T=(f,u=1)=>{const t=new BABYLON.Texture((window.KAL_TEX&&KAL_TEX[f])||f,scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);t.anisotropicFilteringLevel=8;return t};
+const TX={grass:T('tex/grass.jpg'),litter:T('tex/litter.jpg'),earth:T('tex/earth.jpg'),rock:T('tex/rock.jpg')};
+const SPL={cur:null,tex:{},data:{}};
+class SplatPlugin extends BABYLON.MaterialPluginBase{
+  constructor(m){super(m,'KalSplat',200,{KALSPLAT:false});this._enable(true)}
+  prepareDefines(d){d.KALSPLAT=true}
+  getClassName(){return 'SplatPlugin'}
+  getSamplers(s){s.push('kSplat','kGrass','kLitter','kEarth','kRock')}
+  isReadyForSubMesh(){return !!SPL.cur&&SPL.cur.isReady()&&Object.values(TX).every(t=>t.isReady())}
+  bindForSubMesh(u){u.setTexture('kSplat',SPL.cur);u.setTexture('kGrass',TX.grass);u.setTexture('kLitter',TX.litter);u.setTexture('kEarth',TX.earth);u.setTexture('kRock',TX.rock)}
+  getCustomCode(t){if(t!=='fragment')return null;const S=(2*HALF).toFixed(1),Hf=HALF.toFixed(1);return{
+    CUSTOM_FRAGMENT_DEFINITIONS:'uniform sampler2D kSplat;uniform sampler2D kGrass;uniform sampler2D kLitter;uniform sampler2D kEarth;uniform sampler2D kRock;',
+    CUSTOM_FRAGMENT_UPDATE_DIFFUSE:`
+      vec2 kuv=vec2((vPositionW.x+${Hf})/${S},(vPositionW.z+${Hf})/${S});
+      vec4 kw=texture2D(kSplat,kuv);
+      vec2 p1=vPositionW.xz/3.6;vec2 p2=vPositionW.xz/19.0;vec2 p3=vPositionW.xz/83.0;
+      float kf=smoothstep(35.0,260.0,length(vEyePosition.xyz-vPositionW));
+      vec3 cg=mix(mix(texture2D(kGrass,p1).rgb,texture2D(kGrass,p2).rgb,0.4),mix(texture2D(kGrass,p2).rgb,texture2D(kGrass,p3).rgb,0.5),kf);
+      vec3 cl=mix(mix(texture2D(kLitter,p1*1.2).rgb,texture2D(kLitter,p2).rgb,0.35),mix(texture2D(kLitter,p2).rgb,texture2D(kLitter,p3).rgb,0.5),kf);
+      vec3 ce=mix(mix(texture2D(kEarth,p1).rgb,texture2D(kEarth,p2).rgb,0.4),mix(texture2D(kEarth,p2).rgb,texture2D(kEarth,p3).rgb,0.5),kf);
+      vec3 cr=mix(mix(texture2D(kRock,vPositionW.xz/6.0+vec2(vPositionW.y*0.07)).rgb,texture2D(kRock,p2).rgb,0.3),texture2D(kRock,p3).rgb,kf*0.6);
+      float ks=kw.r+kw.g+kw.b+kw.a+0.0001;
+      vec3 kc=(cg*kw.r+cl*kw.g+ce*kw.b+cr*kw.a)/ks;
+      float km=0.84+0.32*texture2D(kEarth,vPositionW.xz/233.0).r;
+      baseColor.rgb=kc*km*1.08;`}}
+}
+const TERR=new BABYLON.StandardMaterial('terr',scene);TERR.specularColor=new BABYLON.Color3(.03,.03,.03);new SplatPlugin(TERR);
+/* ---------- terén z DMR 5G ---------- */
+let pxm=1e9,pxM=-1e9,pzm=1e9,pzM=-1e9;RING.forEach(r=>{pxm=Math.min(pxm,r.x);pxM=Math.max(pxM,r.x);pzm=Math.min(pzm,r.z);pzM=Math.max(pzM,r.z)});
+const PS=Math.min(2*HALF,Math.ceil(Math.max(pxM-pxm,pzM-pzm)+180));
+const PATCH={cx:Math.max(-HALF+PS/2,Math.min(HALF-PS/2,(pxm+pxM)/2)),cz:Math.max(-HALF+PS/2,Math.min(HALF-PS/2,(pzm+pzM)/2)),size:PS};
+function buildGround(name,size,sub,cx,cz,detail){
+  const g=BABYLON.MeshBuilder.CreateGround(name,{width:size,height:size,subdivisions:sub,updatable:true},scene);
+  g.position.set(cx,0,cz);
+  const p=g.getVerticesData(BABYLON.VertexBuffer.PositionKind);
+  for(let i=0;i<p.length;i+=3){const x=p[i]+cx,z=p[i+2]+cz;let y=H(x,z);
+    if(!detail&&Math.abs(x-PATCH.cx)<PATCH.size/2-8&&Math.abs(z-PATCH.cz)<PATCH.size/2-8)y-=3;
+    p[i+1]=y}
+  g.updateVerticesData(BABYLON.VertexBuffer.PositionKind,p);
+  const n=[];BABYLON.VertexData.ComputeNormals(p,g.getIndices(),n);g.updateVerticesData(BABYLON.VertexBuffer.NormalKind,n);
+  g.material=TERR;
+  g.receiveShadows=true;g.freezeWorldMatrix();
+  return g;
+}
+const gBig=buildGround('gb',2*HALF,HQ?480:300,0,0,false);
+const gPatch=buildGround('gp',PATCH.size,Math.min(420,Math.round(PATCH.size/1.2)),PATCH.cx,PATCH.cz,true);
+/* bok diorámy */
+{let minH=1e9;for(let i=0;i<HG.length;i+=7)minH=Math.min(minH,HG[i]);const bot=minH-25;
+ const mSoil=mat('soil',null);mSoil.diffuseColor=new BABYLON.Color3(.36,.29,.21);
+ const e=HALF-.01,st=4;const sides=[[[-e,e],[e,e]],[[e,e],[e,-e]],[[e,-e],[-e,-e]],[[-e,-e],[-e,e]]];
+ sides.forEach(([[ax,az],[bx,bz]],k)=>{const top=[],low=[];const n=Math.round(Math.hypot(bx-ax,bz-az)/st);
+   for(let i=0;i<=n;i++){const x=ax+(bx-ax)*i/n,z=az+(bz-az)*i/n;top.push(new BABYLON.Vector3(x,H(x,z),z));low.push(new BABYLON.Vector3(x,bot,z))}
+   const m=BABYLON.MeshBuilder.CreateRibbon('sk'+k,{pathArray:[top,low],sideOrientation:BABYLON.Mesh.DOUBLESIDE},scene);m.material=mSoil;m.freezeWorldMatrix()});
+}
+
+/* barvy terénu podle období */
+const C=(r,g,b)=>[r,g,b];
+const lerpC=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const COL={forest:C(.25,.29,.15),grass:C(.46,.55,.26),meadow:C(.40,.56,.24),dirt:C(.50,.41,.28),earth:C(.43,.40,.24),rock:C(.42,.40,.32),plough:C(.42,.31,.20),stubble:C(.70,.62,.38),crop:C(.52,.58,.25)};
+function fieldCol(x,z){const u=(x*.94+z*.34),k=Math.floor(u/30)+Math.floor((z*.94-x*.34)/120)*7;const r=hash(k,3);return r<.33?COL.plough:r<.66?COL.stubble:COL.crop}
+const gateIn={x:G.x-G.nx*8,z:G.z-G.nz*8};
+const open790=(x,z,sl)=>inside(x,z)||grid(CLEAR,x,z)>127||(sl<.2&&!wet(x,z))||(z>G.z&&sl<.32);
+function groundColor(x,z,st){
+  const sl=slope(x,z),n=vn(x/14,z/14);let c;
+  if(st==='now'){
+    if(wet(x,z))c=COL.meadow;
+    else if(forestNow(x,z))c=lerpC(COL.forest,COL.grass,n*.25);
+    else c=(!inside(x,z)&&sl<.12&&z>G.z)?lerpC(fieldCol(x,z),COL.grass,.35):lerpC(COL.grass,COL.meadow,n);
+  }else{
+    if(inside(x,z)){c=lerpC(COL.grass,COL.dirt,Math.max(0,n-.35)*1.3);if(segD(x,z,gateIn.x,gateIn.z,cxm,czm)<3.5)c=COL.dirt}
+    else if(band(x,z))c=COL.earth;
+    else if(wet(x,z))c=COL.meadow;
+    else if(sl<.12&&z>G.z+60)c=fieldCol(x,z);
+    else if(open790(x,z,sl))c=lerpC(COL.grass,COL.meadow,n);
+    else c=lerpC(COL.forest,COL.grass,n*.3);
+  }
+  if(sl>1.1)c=lerpC(c,COL.rock,Math.min(.8,(sl-1.1)*2));
+  return c;
+}
+function splatW(x,z,st){const sl=slope(x,z),n=vn(x/14,z/14),n2=vn(x/5+7,z/5);let w;
+  const field=()=>{const f=fieldCol(x,z);return f===COL.plough?[.06,0,1,0]:f===COL.stubble?[.55,0,.65,0]:[1,0,.12,0]};
+  if(st==='now'){
+    if(wet(x,z))w=[1,0,.08,0];else if(forestNow(x,z))w=[.12+.3*n,1,.12,0];
+    else if(!inside(x,z)&&sl<.12&&z>G.z)w=field();else w=[1,0,.04+.3*Math.max(0,n2-.62),0];
+  }else{
+    if(inside(x,z)){const d=Math.max(0,n-.42)*2.2;w=[1-d*.7,0,d+.06,0];if(segD(x,z,gateIn.x,gateIn.z,cxm,czm)<3.2)w=[.08,0,1,0]}
+    else if(band(x,z))w=[.35,0,.85,0];else if(wet(x,z))w=[1,0,.08,0];
+    else if(sl<.12&&z>G.z+60)w=field();else if(open790(x,z,sl))w=[1,.04,.06+.25*Math.max(0,n2-.65),0];
+    else w=[.15+.25*n,1,.12,0];
+  }
+  if(sl>.85){const r=Math.min(1,(sl-.85)*2.4);w=w.map(v=>v*(1-r));w[3]=r}
+  return w}
+function buildSplat(st){if(SPL.tex[st])return;const d=new Uint8Array(N*N*4);
+  for(let j=0;j<N;j++){const z=-HALF+(j+.5)*RES;for(let i=0;i<N;i++){const x=-HALF+(i+.5)*RES,w=splatW(x,z,st),sum=w[0]+w[1]+w[2]+w[3]||1,k=(j*N+i)*4;
+    d[k]=w[0]/sum*255;d[k+1]=w[1]/sum*255;d[k+2]=w[2]/sum*255;d[k+3]=w[3]/sum*255}}
+  SPL.data[st]=d;SPL.tex[st]=BABYLON.RawTexture.CreateRGBATexture(d,N,N,scene,true,false,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);
+  SPL.tex[st].wrapU=SPL.tex[st].wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE}
+function paint(st){buildSplat(st);SPL.cur=SPL.tex[st];SPL.st=st;TERR.markAsDirty(BABYLON.Material.TextureDirtyFlag)}
+/* ---------- potoky (z odtokové analýzy DMR) ---------- */
+const water=mat('wm',null);water.diffuseColor=new BABYLON.Color3(.18,.30,.33);water.specularColor=new BABYLON.Color3(.6,.6,.6);water.specularPower=64;water.alpha=.88;
+STREAMS.forEach(s=>{const L=[],R=[];
+  for(let i=0;i<s.length;i++){const a=s[Math.max(0,i-1)],b=s[Math.min(s.length-1,i+1)],len=Math.hypot(b[0]-a[0],b[1]-a[1])||1;
+    const nx=-(b[1]-a[1])/len,nz=(b[0]-a[0])/len,w=.8+Math.min(2.6,s[i][2]/9000),x=s[i][0],z=s[i][1];
+    let y=1e9;for(const o of[-w,0,w])y=Math.min(y,H(x+nx*o,z+nz*o));y+=.3;
+    L.push(new BABYLON.Vector3(x+nx*w,y,z+nz*w));R.push(new BABYLON.Vector3(x-nx*w,y,z-nz*w))}
+  const m=BABYLON.MeshBuilder.CreateRibbon('st',{pathArray:[L,R],sideOrientation:BABYLON.Mesh.DOUBLESIDE},scene);m.material=water;m.freezeWorldMatrix()});
+
+const IDOL_FACE=0;
+/* ---------- hradba: kamenná plenta, kůlová palisáda, ochoz na sloupech, věže ---------- */
+const built=[];
+const order=[];{const n=RING.length;for(let k=1;k<n;k++){const r=RING[(D.gate+k)%n];if(Math.hypot(r.x-G.x,r.z-G.z)>2.7)order.push(r)}}
+const tWattle=()=>tex('tv',256,(c,s)=>{c.fillStyle='#4a3820';c.fillRect(0,0,s,s);for(let y=0;y<s;y+=12)for(let x=-16;x<s;x+=32){const o=((y/12)%2)*16,v=rnd()*30;c.fillStyle=`rgb(${118+v|0},${92+v|0},${58+v|0})`;c.beginPath();c.ellipse(x+o+16,y+6,15,5,0,0,6.3);c.fill()}for(let x=0;x<s;x+=32){c.fillStyle='#33240f';c.fillRect(x,0,5,s)}});
+const tClay=()=>tex('tc',256,(c,s)=>{c.fillStyle='#8c7656';c.fillRect(0,0,s,s);for(let i=0;i<3000;i++){const v=rnd()*40-20;c.fillStyle=`rgba(${120+v|0},${100+v|0},${74+v|0},.5)`;c.fillRect(rnd()*s,rnd()*s,2+rnd()*4,2+rnd()*3)}});
+/* štít: levá polovina hladká, pravá se vstupem */
+const tGable=()=>tex('tgb',256,(c,s)=>{c.fillStyle='#8a7353';c.fillRect(0,0,s,s);for(let i=0;i<2500;i++){const v=rnd()*40-20;c.fillStyle=`rgba(${118+v|0},${98+v|0},${72+v|0},.5)`;c.fillRect(rnd()*s,rnd()*s,2+rnd()*4,2+rnd()*3)}
+  for(let x=4;x<s;x+=9){c.fillStyle='rgba(60,42,22,.35)';c.fillRect(x,0,2,s)}
+  c.fillStyle='#120e09';c.fillRect(s*.66,s*.5,s*.18,s*.5);c.fillStyle='#4e3820';c.fillRect(s*.63,s*.46,s*.24,s*.05);c.fillRect(s*.63,s*.46,s*.03,s*.54);c.fillRect(s*.84,s*.46,s*.03,s*.54)});
+const mFace=mat('mf',tStone,order.length*2/2.6,1);mFace.diffuseColor=new BABYLON.Color3(.82,.8,.76);
+const mEarth=mat('me',tClay,order.length*2/4,2);mEarth.diffuseColor=new BABYLON.Color3(.85,.85,.72);
+const mWalk=mat('mw',tWood,order.length*2/2.5,1);mWalk.diffuseColor=new BABYLON.Color3(.85,.8,.72);
+const mPost=new BABYLON.StandardMaterial('mpost',scene);mPost.specularColor=BABYLON.Color3.Black();
+const wallParts=[];
+const o2={sideOrientation:BABYLON.Mesh.DOUBLESIDE};
+{const P=[[],[],[],[]],Wk=[[],[]];
+ for(const r of order){const {x,z,nx,nz}=r;
+   const crest=Math.max(H(x,z),H(x-nx*2,z-nz*2))+.3,bot=H(x+nx*1.5,z+nz*1.5)-.4,top=Math.max(crest+.4,bot+2.2);r.top=top;
+   P[0].push(new BABYLON.Vector3(x+nx*.4,bot,z+nz*.4));P[1].push(new BABYLON.Vector3(x,top,z));
+   P[2].push(new BABYLON.Vector3(x-nx*3.5,top,z-nz*3.5));P[3].push(new BABYLON.Vector3(x-nx*7,H(x-nx*7,z-nz*7)-.2,z-nz*7));
+   Wk[0].push(new BABYLON.Vector3(x-nx*.32,top+1.25,z-nz*.32));Wk[1].push(new BABYLON.Vector3(x-nx*1.9,top+1.25,z-nz*1.9))}
+ const s=BABYLON.MeshBuilder.CreateRibbon('wis',{pathArray:[P[0],P[1]],...o2},scene);s.material=mFace;
+ const w=BABYLON.MeshBuilder.CreateRibbon('wie',{pathArray:[P[1],P[2],P[3]],...o2},scene);w.material=mEarth;
+ const k=BABYLON.MeshBuilder.CreateRibbon('wiw',{pathArray:Wk,...o2},scene);k.material=mWalk;
+ wallParts.push(s,w,k);
+}
+/* kůly palisády + sloupky ochozu jako thin instances */
+function woodPiece(name,parts){const ms=parts.map(([d0,d1,hh,y,col])=>{const m=BABYLON.MeshBuilder.CreateCylinder(name,{diameterTop:d0,diameterBottom:d1,height:hh,tessellation:6},scene);m.position.y=y;vcol(m,col,.18);return m});
+  const m=BABYLON.Mesh.MergeMeshes(ms,true,true);m.material=mPost;m.isPickable=false;return m}
+const STAKE=woodPiece('stake',[[.3,.32,3.2,1.6,[.50,.38,.25]],[0,.3,.55,3.47,[.56,.44,.30]]]);
+const POST=woodPiece('post',[[.22,.24,1,.5,[.42,.31,.2]]]);
+{const sm=[],pm=[],q=new BABYLON.Quaternion(),sc=new BABYLON.Vector3(),tr=new BABYLON.Vector3(),M=new BABYLON.Matrix();
+ const pushM=(arr,x,y,z,sx,sy,ry,rx=0)=>{sc.set(sx,sy,sx);BABYLON.Quaternion.RotationYawPitchRollToRef(ry,rx,0,q);tr.set(x,y,z);BABYLON.Matrix.ComposeToRef(sc,q,tr,M);const b=new Float32Array(16);M.copyToArray(b);arr.push(b)};
+ const run=(pts,topOf,post)=>{let acc=0;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],len=Math.hypot(b.x-a.x,b.z-a.z);if(len>6)continue;
+   for(let t=acc;t<len;t+=.34){const f=t/len,x=a.x+(b.x-a.x)*f,z=a.z+(b.z-a.z)*f,nx=a.nx,nz=a.nz,ty=topOf(a)+(topOf(b)-topOf(a))*f;
+     pushM(sm,x-nx*.12,ty-.65,z-nz*.12,.9+rnd()*.2,.88+rnd()*.24,rnd()*6.28,(rnd()-.5)*.05)}
+   acc=(acc-len)%.34;if(acc<0)acc+=.34;
+   if(post&&i%1===0){const ty=topOf(a);pushM(pm,a.x-a.nx*1.85,ty,a.z-a.nz*1.85,1,1.3,0);pushM(pm,a.x-a.nx*.45,ty,a.z-a.nz*.45,1,1.3,0)}}};
+ run(order,r=>r.top,true);
+ const OUT=(D.outer||[]).map(([x,z,nx,nz])=>({x,z,nx,nz,top:Math.max(H(x,z),H(x-nx*1.5,z-nz*1.5))+.2}));
+ run(OUT,r=>r.top-.6,false);
+ const flat=a=>{const f=new Float32Array(a.length*16);a.forEach((m,i)=>f.set(m,i*16));return f};
+ STAKE.thinInstanceSetBuffer('matrix',flat(sm),16,true);POST.thinInstanceSetBuffer('matrix',flat(pm),16,true);
+ wallParts.push(STAKE,POST);
+ /* vnější val na SV: hliněné tělo pod kůly */
+ if(OUT.length>2){const A=[],B=[];OUT.forEach(r=>{A.push(new BABYLON.Vector3(r.x+r.nx*.6,H(r.x+r.nx*.6,r.z+r.nz*.6)-.2,r.z+r.nz*.6));B.push(new BABYLON.Vector3(r.x-r.nx*2.5,H(r.x-r.nx*2.5,r.z-r.nz*2.5)+.2,r.z-r.nz*2.5))});
+   const e=BABYLON.MeshBuilder.CreateRibbon('wo',{pathArray:[A,OUT.map(r=>new BABYLON.Vector3(r.x,r.top-.4,r.z)),B],...o2},scene);e.material=mEarth;wallParts.push(e)}
+}
+wallParts.forEach(m=>m.freezeWorldMatrix());
+
+/* věž s ochozem, pletenou poprsní a valbovou doškovou střechou (podle kresebných rekonstrukcí) */
+const mWattle=mat('mwt',tWattle,2,1),mRoofT=mat('mrt',tThatch,2,1.4);mRoofT.diffuseColor=new BABYLON.Color3(.82,.76,.66);
+const TM={};
+{const mk=(n,m,mesh)=>{mesh.material=m;mesh.isVisible=false;TM[n]=mesh};
+ mk('post',mPost,BABYLON.MeshBuilder.CreateCylinder('tp',{diameter:.34,height:1,tessellation:6},scene));vcol(TM.post,[.40,.30,.19],.1);
+ mk('floor',mWalk,BABYLON.MeshBuilder.CreateBox('tf',{width:1,height:.25,depth:1},scene));
+ mk('wat',mWattle,BABYLON.MeshBuilder.CreateBox('tw',{width:1,height:1.1,depth:.12},scene));
+ const rf=BABYLON.MeshBuilder.CreateCylinder('tr',{diameterTop:0,diameterBottom:1,height:1,tessellation:4},scene);rf.rotation.y=Math.PI/4;rf.bakeCurrentTransformIntoVertices();mk('roof',mRoofT,rf);
+ mk('stair',mWalk,BABYLON.MeshBuilder.CreateBox('ts',{width:.9,height:.12,depth:1},scene));}
+function tower(x,y,z,ry,w,dp,platH,stairs){
+  const root=new BABYLON.TransformNode('tow',scene);root.position.set(x,y,z);root.rotation.y=ry;
+  const inst=(n,px,py,pz,sx,sy,sz,rx=0)=>{const m=TM[n].createInstance(n);m.parent=root;m.position.set(px,py,pz);m.scaling.set(sx,sy,sz);m.rotation.x=rx;built.push(m);return m};
+  const ph=platH+2.4;
+  for(const [px,pz] of[[-w/2,-dp/2],[w/2,-dp/2],[-w/2,dp/2],[w/2,dp/2]])inst('post',px,ph/2-.4,pz,1,ph+.8,1);
+  inst('floor',0,platH,0,w+.4,1,dp+.4);
+  inst('wat',0,platH+.65,dp/2+.1,w+.4,1,1);inst('wat',0,platH+.65,-dp/2-.1,w+.4,1,1);
+  const s1=inst('wat',w/2+.1,platH+.65,0,dp+.4,1,1),s2=inst('wat',-w/2-.1,platH+.65,0,dp+.4,1,1);s1.rotation.y=s2.rotation.y=Math.PI/2;
+  inst('roof',0,ph+1.05,0,(w+1.6)*1.42,2.3,(dp+1.6)*1.42);
+  if(stairs){const L=Math.hypot(platH-1.25,3.2);inst('stair',-w/2-.6,(platH+1.25)/2,-dp/2-1.4,1,1,L,Math.atan2(platH-1.25,3.2))}
+  return root}
+{let dist=0,next=60;for(let i=1;i<order.length;i++){const a=order[i-1],b=order[i];dist+=Math.hypot(b.x-a.x,b.z-a.z);
+   if(dist>next&&dist<(order.length*2-40)){next=dist+115;const r=b;tower(r.x-r.nx*1.1,r.top-.3,r.z-r.nz*1.1,Math.atan2(r.nx,r.nz),3.4,3.4,4.6,true)}}}
+
+/* ---------- brána: krytá věž nad průchodem v zářezu severní hrany ---------- */
+const gateParts=[];
+{const gy0=Math.min(H(G.x,G.z),H(G.x+G.nx*3,G.z+G.nz*3),H(G.x-G.nx*3,G.z-G.nz*3));
+ const ry=Math.atan2(G.nx,G.nz);const root=tower(G.x,gy0,G.z,ry,4.6,4.2,4.4,false);
+ const mDoor=mat('md',tWood,2,1);
+ for(const sx of[-1,1]){const d=BABYLON.MeshBuilder.CreateBox('gd',{width:2.2,depth:.22,height:3.6},scene);d.parent=root;d.material=mDoor;
+   d.position.set(sx*(2.3-.2)-sx*.95*Math.cos(1.2),1.8,-2.1-.95*Math.sin(1.2));d.rotation.y=sx*1.2;gateParts.push(d)}
+ const lin=BABYLON.MeshBuilder.CreateBox('gl',{width:5.2,height:.45,depth:.5},scene);lin.parent=root;lin.position.set(0,3.75,-2.1);lin.material=mPost;gateParts.push(lin);
+ vcol(lin,[.38,.28,.18],.1);
+}
+
+/* ---------- polozemnice, sýpky, dvorec ---------- */
+function houseMeshes(name,w,d,wallH,roofH,over,wallTex,roofTint){
+  const body=BABYLON.MeshBuilder.CreateBox(name+'b',{width:w,depth:d,height:wallH+.7},scene);body.position.y=(wallH-.7)/2;body.bakeCurrentTransformIntoVertices();body.material=mat(name+'bm',wallTex,w/3,1);
+  const hw=w/2+over,hd=d/2+over,y0=wallH,y1=y0+roofH;
+  const pos=[-hw,y0-over*.6,-hd,0,y1,-hd,0,y1,hd,-hw,y0-over*.6,hd, hw,y0-over*.6,-hd,hw,y0-over*.6,hd,0,y1,hd,0,y1,-hd];
+  const idx=[0,1,2,0,2,3,4,5,6,4,6,7];const s=Math.hypot(hw,roofH)/2.6;
+  const uv=[0,0,s,0,s,hd*2/2.6,0,hd*2/2.6, 0,0,0,hd*2/2.6,s,hd*2/2.6,s,0];
+  const mkMesh=(nm,p,ix,u,m)=>{const vd=new BABYLON.VertexData();vd.positions=p;vd.indices=ix;vd.uvs=u;const nr=[];BABYLON.VertexData.ComputeNormals(p,ix,nr);vd.normals=nr;const me=new BABYLON.Mesh(nm,scene);vd.applyToMesh(me);me.material=m;m.backFaceCulling=false;me.isVisible=false;return me};
+  const rm=mat(name+'rm',tThatch,1,1);if(roofTint)rm.diffuseColor=roofTint;
+  const roof=mkMesh(name+'r',pos,idx,uv,rm);
+  const gp=[-w/2,y0,d/2, w/2,y0,d/2, 0,y1-.12,d/2,  w/2,y0,-d/2, -w/2,y0,-d/2, 0,y1-.12,-d/2];
+  const gable=mkMesh(name+'g',gp,[0,2,1,3,5,4],[.5,0,1,0,.75,1, 0,0,.5,0,.25,1],mat(name+'gm',tGable,1,1));
+  body.isVisible=false;return {body,roof,gable};
+}
+const HT={pz:houseMeshes('pz',4.2,4.4,.45,3.2,.35,tClay,new BABYLON.Color3(1,.94,.82)),hall:houseMeshes('hl',12,6.5,2.0,4.4,.7,tLog,null),gr:houseMeshes('gr',2.8,2.8,1.8,1.9,.4,tLog,null)};
+HT.gr.body.material.diffuseColor=new BABYLON.Color3(.85,.8,.75);
+const houses=[];
+function addHouse(type,x,z,ry,lift=0){const t=HT[type];let y=1e9;for(const [a,b] of[[0,0],[2,2],[-2,2],[2,-2],[-2,-2]])y=Math.min(y,H(x+a,z+b));y+=lift-.1;
+  const parts=[t.body,t.roof,t.gable].map(m=>{const i=m.createInstance('h');i.position.set(x,y,z);i.rotation.y=ry;i.freezeWorldMatrix();built.push(i);return i});
+  houses.push({parts,x,z,y,type,ry})}
+const toC=Math.atan2(cxm-KX,czm-KZ);
+addHouse('hall',KX,KZ,toC,.8);
+[[16,-12,'pz'],[-15,10,'gr'],[-14,-11,'gr']].forEach(([a,b,t])=>{const x=KX+Math.cos(toC)*a+Math.sin(toC)*b,z=KZ-Math.sin(toC)*a+Math.cos(toC)*b;if(inside(x,z)&&!band(x,z))addHouse(t,x,z,toC,t==='gr'?1.2:0)});
+const court=[];
+{const post=BABYLON.MeshBuilder.CreateCylinder('pp',{diameter:.32,height:3,tessellation:5},scene);post.material=mPost;vcol(post,[.46,.35,.23],.15);post.isVisible=false;
+ const ga=Math.atan2(czm-KZ,cxm-KX);
+ for(let i=0;i<150;i++){const a=i/150*Math.PI*2;if(Math.abs(Math.atan2(Math.sin(a-ga),Math.cos(a-ga)))<.1)continue;const x=KX+Math.cos(a)*27,z=KZ+Math.sin(a)*22;if(!inside(x,z)||band(x,z))continue;const p=post.createInstance('pi');p.position.set(x,H(x,z)+1.2,z);p.freezeWorldMatrix();court.push(p)}
+ court.push(post);}
+
+/* ---------- ohrada s idoly (hypotéza) ---------- */
+const tIdol=()=>tex('ti',256,(c,s)=>{c.fillStyle='#bdb09a';c.fillRect(0,0,s,s);for(let x=0;x<s;x+=3){c.fillStyle=`rgba(${40+rnd()*40|0},${36+rnd()*30|0},${30},.25)`;c.fillRect(x,0,1,s)}
+  const fx=s*.5,top=s*.06;c.fillStyle='rgba(30,25,20,.85)';
+  c.fillRect(fx-34,top+20,68,5);c.beginPath();c.ellipse(fx-15,top+34,9,5,0,0,6.3);c.ellipse(fx+15,top+34,9,5,0,0,6.3);c.fill();
+  c.fillStyle='rgba(150,140,125,.9)';c.fillRect(fx-4,top+28,8,30);c.fillStyle='rgba(30,25,20,.85)';c.fillRect(fx-14,top+66,28,5);
+  c.fillRect(fx-36,top+86,72,4)});
+let IX=0,IZ=0,IRY=0,idolOK=false;
+{for(let k=0;k<24&&!idolOK;k++){const a=toC+Math.PI*.5+k*.26,r=48;const x=KX+Math.sin(a)*r,z=KZ+Math.cos(a)*r;
+   let ok=inside(x,z)&&!near(x,z);for(let t=0;t<8&&ok;t++){const b=t/8*6.28;ok=inside(x+Math.sin(b)*11,z+Math.cos(b)*11)&&!near(x+Math.sin(b)*11,z+Math.cos(b)*11)}
+   if(ok){IX=x;IZ=z;IRY=Math.atan2(cxm-x,czm-z);idolOK=true}}
+ if(idolOK){addHouse('pz',IX,IZ,IRY);
+   const mI=mat('mi',tIdol,1,1);const body=BABYLON.MeshBuilder.CreateCylinder('id',{diameterTop:.5,diameterBottom:.56,height:3.4,tessellation:10},scene);body.position.y=1.7;body.bakeCurrentTransformIntoVertices();body.material=mI;body.isVisible=false;
+   const cap=BABYLON.MeshBuilder.CreateCylinder('ic',{diameterTop:.5,diameterBottom:.66,height:.42,tessellation:10},scene);cap.material=mPost;vcol(cap,[.55,.51,.45],.08);cap.isVisible=false;
+   const fx=Math.sin(IRY),fz=Math.cos(IRY),cx=IX+fx*5.2,cz=IZ+fz*5.2;
+   for(let i=0;i<21;i++){const a=IRY-1.6+i/20*3.2,x=cx+Math.sin(a)*4.2,z=cz+Math.cos(a)*4.2,sy=.8+rnd()*.5,y=H(x,z)-.3;
+     const b=body.createInstance('idb');b.position.set(x,y,z);b.scaling.y=sy;b.rotation.y=a+Math.PI/2+IDOL_FACE;built.push(b);
+     const c=cap.createInstance('idc');c.position.set(x,y+3.4*sy+.15,z);built.push(c)}
+   wallParts.push(body,cap)}
+}
+{const R=(a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(1234);
+ const pts=[];let tries=0;
+ while(pts.length<48&&tries<8000){tries++;const x=pxm+R()*(pxM-pxm),z=pzm+R()*(pzM-pzm);
+   if(!inside(x,z)||near(x,z))continue;if(Math.hypot(x-KX,z-KZ)<36)continue;if(idolOK&&Math.hypot(x-IX,z-IZ)<20)continue;if(segD(x,z,gateIn.x,gateIn.z,cxm,czm)<9)continue;
+   if(pts.some(p=>Math.hypot(p[0]-x,p[1]-z)<15))continue;pts.push([x,z])}
+ pts.forEach(([x,z],i)=>addHouse(i%7===3?'gr':'pz',x,z,toC+(R()-.5)*.5+(i%2?0:Math.PI/2),i%7===3?1.2:0));
+}
+
+/* ---------- stromy ---------- */
+function vcol(m,c,j){const n=m.getTotalVertices(),a=[];for(let i=0;i<n;i++){const k=1-j*rnd();a.push(c[0]*k,c[1]*k,c[2]*k,1)}m.setVerticesData(BABYLON.VertexBuffer.ColorKind,a)}
+function shadeY(m,c0,c1,y0,y1,j){const p=m.getVerticesData(BABYLON.VertexBuffer.PositionKind),a=[];for(let i=0;i<p.length;i+=3){const t=Math.max(0,Math.min(1,(p[i+1]-y0)/(y1-y0))),k=1-j*rnd();a.push((c0[0]+(c1[0]-c0[0])*t)*k,(c0[1]+(c1[1]-c0[1])*t)*k,(c0[2]+(c1[2]-c0[2])*t)*k,1)}m.setVerticesData(BABYLON.VertexBuffer.ColorKind,a)}
+function puffNormals(m,cx,cy,cz,up){const p=m.getVerticesData(BABYLON.VertexBuffer.PositionKind),n=[];for(let i=0;i<p.length;i+=3){let x=p[i]-cx,y=(p[i+1]-cy)+up,z=p[i+2]-cz;const l=Math.hypot(x,y,z)||1;n.push(x/l,y/l,z/l)}m.setVerticesData(BABYLON.VertexBuffer.NormalKind,n)}
+function treeMesh(kind){
+  const parts=[];
+  if(kind==='c'){
+    const tr=BABYLON.MeshBuilder.CreateCylinder('tk',{diameterTop:.18,diameterBottom:.55,height:16,tessellation:7},scene);tr.position.y=8;tr.bakeCurrentTransformIntoVertices();shadeY(tr,[.22,.15,.1],[.38,.28,.2],0,16,.1);parts.push(tr);
+    const cones=[];for(let k=0;k<7;k++){const d=5.4*(1-k*.12),c=BABYLON.MeshBuilder.CreateCylinder('cn',{diameterTop:0,diameterBottom:d,height:4.4-k*.25,tessellation:10},scene);c.position.y=4.2+k*2.05;c.rotation.y=k*.7;c.bakeCurrentTransformIntoVertices();cones.push(c)}
+    const cr=BABYLON.Mesh.MergeMeshes(cones,true);puffNormals(cr,0,9,0,2.5);shadeY(cr,[.06,.13,.07],[.16,.30,.15],3,19,.12);parts.push(cr);
+  }else{
+    const tr=BABYLON.MeshBuilder.CreateCylinder('tk',{diameterTop:.3,diameterBottom:.7,height:7.5,tessellation:7},scene);tr.position.y=3.75;tr.bakeCurrentTransformIntoVertices();shadeY(tr,[.25,.2,.15],[.4,.34,.27],0,7,.1);parts.push(tr);
+    for(const [bx,bz,by] of[[1.4,.4,5.6],[-1.2,-.8,6.0],[.2,1.3,6.4]]){const b=BABYLON.MeshBuilder.CreateCylinder('br',{diameterTop:.08,diameterBottom:.22,height:2.6,tessellation:5},scene);b.position.set(bx/2,by,bz/2);b.rotation.z=-bx*.45;b.rotation.x=bz*.45;b.bakeCurrentTransformIntoVertices();shadeY(b,[.3,.24,.18],[.3,.24,.18],0,1,.1);parts.push(b)}
+    const puffs=[];const P=[[0,8.6,0,3.3],[1.9,7.6,.6,2.5],[-1.8,7.8,-.7,2.6],[.5,7.3,-1.9,2.4],[-.6,7.2,1.9,2.4],[.3,10.2,.2,2.4],[1.2,9.5,-1,2.1],[-1.2,9.6,.9,2.1]];
+    for(const [x,y,z,r] of P){const sp=BABYLON.MeshBuilder.CreateIcoSphere('pf',{radius:r,subdivisions:2},scene);sp.position.set(x,y,z);sp.scaling.y=.82;sp.bakeCurrentTransformIntoVertices();puffs.push(sp)}
+    const cr=BABYLON.Mesh.MergeMeshes(puffs,true);puffNormals(cr,0,8.2,0,1.2);shadeY(cr,[.10,.17,.06],[.30,.42,.15],5,12.5,.18);parts.push(cr);
+  }
+  const m=BABYLON.Mesh.MergeMeshes(parts,true,true);const mt=new BABYLON.StandardMaterial('tm'+kind,scene);mt.specularColor=BABYLON.Color3.Black();m.material=mt;m.isPickable=false;m.receiveShadows=true;return m}
+const TC=treeMesh('c'),TD=treeMesh('d');
+const treeBuf={};
+{const lists={'790':{c:[],d:[]},'now':{c:[],d:[]}};
+ const q=new BABYLON.Quaternion(),sc=new BABYLON.Vector3(),tr=new BABYLON.Vector3(),M=new BABYLON.Matrix();const sp=7.5,E=HALF-4;
+ for(let ax=-E;ax<E;ax+=sp)for(let az=-E;az<E;az+=sp){
+   const x=Math.min(E,ax+rnd()*sp),z=Math.min(E,az+rnd()*sp),r=rnd(),y=H(x,z),sl=slope(x,z);
+   if(wet(x,z)&&r<.7)continue;
+   const s1=.75+rnd()*.6,rot=rnd()*6.28,dens=.5+.5*vn(x/70,z/70);
+   if(forestNow(x,z)&&r<dens*1.15){lists.now[vn(x/130+9,z/130)>.5?'c':'d'].push(x,y-.3,z,s1,rot)}
+   if(!open790(x,z,sl)&&r<dens*(.5+Math.min(sl,1)*.5)){lists['790'][vn(x/110+40,z/110)>.78?'c':'d'].push(x,y-.3,z,s1,rot)}
+ }
+ for(const st in lists)for(const k in lists[st]){const a=lists[st][k],n=a.length/5,buf=new Float32Array(n*16);
+   for(let i=0;i<n;i++){sc.set(a[i*5+3],a[i*5+3]*(.85+hash(i,k.length)*.35),a[i*5+3]);BABYLON.Quaternion.RotationYawPitchRollToRef(a[i*5+4],0,0,q);tr.set(a[i*5],a[i*5+1],a[i*5+2]);BABYLON.Matrix.ComposeToRef(sc,q,tr,M);M.copyToArray(buf,i*16)}
+   const col=new Float32Array(n*4);for(let i=0;i<n;i++){const v=.82+hash(i,7)*.3,h=hash(i,3)-.5;col.set([v*(1+h*.12),v,v*(1-h*.15),1],i*4)}
+   treeBuf[st+k]=buf;treeBuf[st+k+'col']=col}
+}
+function setTrees(st){const s=st==='now'?'now':'790';for(const [m,k] of[[TC,'c'],[TD,'d']]){m.thinInstanceSetBuffer('matrix',treeBuf[s+k],16,true);m.thinInstanceSetBuffer('color',treeBuf[s+k+'col'],4,true);m.thinInstanceRefreshBoundingInfo(false)}}
+
+/* ---------- kouř a oheň ---------- */
+function smoke(pos,big){const ps=new BABYLON.ParticleSystem('sm',big?260:70,scene);ps.particleTexture=tPuff;ps.emitter=pos;
+  ps.minEmitBox=new BABYLON.Vector3(-.3,0,-.3);ps.maxEmitBox=new BABYLON.Vector3(.3,0,.3);
+  ps.color1=new BABYLON.Color4(.55,.53,.5,.35);ps.color2=new BABYLON.Color4(.4,.39,.37,.3);ps.colorDead=new BABYLON.Color4(.3,.3,.3,0);
+  ps.minSize=big?3:1.2;ps.maxSize=big?8:3;ps.minLifeTime=big?6:4;ps.maxLifeTime=big?11:7;ps.emitRate=big?24:7;
+  ps.direction1=new BABYLON.Vector3(-.2,1,-.1);ps.direction2=new BABYLON.Vector3(.4,1.4,.3);ps.minEmitPower=big?2:.8;ps.maxEmitPower=big?3.5:1.4;
+  ps.gravity=new BABYLON.Vector3(.35,.2,.1);ps.blendMode=BABYLON.ParticleSystem.BLENDMODE_STANDARD;ps.addSizeGradient(0,big?2:.8);ps.addSizeGradient(1,big?12:4);return ps}
+function fire(pos,w){const ps=new BABYLON.ParticleSystem('fi',260,scene);ps.particleTexture=tPuff;ps.emitter=pos;
+  ps.minEmitBox=new BABYLON.Vector3(-w,0,-w);ps.maxEmitBox=new BABYLON.Vector3(w,1,w);
+  ps.color1=new BABYLON.Color4(1,.62,.2,1);ps.color2=new BABYLON.Color4(1,.35,.08,1);ps.colorDead=new BABYLON.Color4(.3,.05,0,0);
+  ps.minSize=.8;ps.maxSize=2.6;ps.minLifeTime=.4;ps.maxLifeTime=1.2;ps.emitRate=170;ps.direction1=new BABYLON.Vector3(-.3,1,-.3);ps.direction2=new BABYLON.Vector3(.3,1,.3);
+  ps.minEmitPower=2;ps.maxEmitPower=4;ps.gravity=new BABYLON.Vector3(0,2,0);ps.blendMode=BABYLON.ParticleSystem.BLENDMODE_ONEONE;return ps}
+const calm=houses.filter((h,i)=>h.type==='pz'&&i%6===1).slice(0,7).map(h=>smoke(new BABYLON.Vector3(h.x,h.y+3.5,h.z),false));
+const warFx=[],fireLights=[];
+{const burn=houses.filter((h,i)=>i%3===0).slice(0,12);const gy0=H(G.x,G.z);
+ burn.push({x:G.x,z:G.z,y:gy0+4,type:'g'});
+ burn.forEach((h,i)=>{const top=new BABYLON.Vector3(h.x,h.y+(h.type==='g'?3:2.4),h.z);warFx.push(fire(top,h.type==='hall'?4:1.6));warFx.push(smoke(top.add(new BABYLON.Vector3(0,2,0)),true));
+   if(i%4===0){const l=new BABYLON.PointLight('fl',top.add(new BABYLON.Vector3(0,3,0)),scene);l.diffuse=new BABYLON.Color3(1,.5,.18);l.intensity=0;l.range=70;fireLights.push(l)}});
+}
+
+/* ---------- stíny (kaskádové) ---------- */
+const sg=new BABYLON.CascadedShadowGenerator(2048,sun);sg.numCascades=3;sg.lambda=.88;sg.shadowMaxZ=900;sg.stabilizeCascades=true;sg.autoCalcDepthBounds=false;
+sg.usePercentageCloserFiltering=true;sg.filteringQuality=BABYLON.ShadowGenerator.QUALITY_MEDIUM;sg.bias=.003;sg.normalBias=.04;sg.darkness=.25;
+[...Object.values(HT).flatMap(t=>[t.body,t.roof,t.gable]),...wallParts,...gateParts,...Object.values(TM)].forEach(m=>{sg.addShadowCaster(m,false);m.receiveShadows=true});
+function treeShadows(on){for(const m of[TC,TD]){if(on)sg.addShadowCaster(m,false);else sg.removeShadowCaster(m,false)}}
+
+/* ---------- tráva kolem kamery ---------- */
+const GR=(()=>{const bt=new BABYLON.Texture((window.KAL_TEX&&KAL_TEX['tex/blades.png'])||'tex/blades.png',scene,false,true);bt.hasAlpha=true;
+  const qs=[];for(let k=0;k<3;k++){const q=BABYLON.MeshBuilder.CreatePlane('gq',{width:1.3,height:.62,sideOrientation:BABYLON.Mesh.DOUBLESIDE},scene);q.position.y=.29;q.rotation.y=k*Math.PI/3;q.bakeCurrentTransformIntoVertices();qs.push(q)}
+  const m=BABYLON.Mesh.MergeMeshes(qs,true);const nv=m.getTotalVertices(),nn=[];for(let i=0;i<nv;i++)nn.push(0,1,0);m.setVerticesData(BABYLON.VertexBuffer.NormalKind,nn);
+  const mt=new BABYLON.StandardMaterial('grm',scene);mt.diffuseTexture=bt;mt.useAlphaFromDiffuseTexture=true;mt.transparencyMode=BABYLON.Material.MATERIAL_ALPHATEST;mt.alphaCutOff=.45;mt.backFaceCulling=false;mt.specularColor=BABYLON.Color3.Black();mt.diffuseColor=new BABYLON.Color3(.92,1,.88);
+  m.material=mt;m.isPickable=false;m.alwaysSelectAsActiveMesh=true;m.receiveShadows=true;return m})();
+const GMAX=26000,gBuf=new Float32Array(GMAX*16),gCol=new Float32Array(GMAX*4);GR.thinInstanceSetBuffer('matrix',gBuf,16,false);GR.thinInstanceSetBuffer('color',gCol,4,false);GR.thinInstanceCount=0;
+let lastG=null;const gq=new BABYLON.Quaternion(),gs=new BABYLON.Vector3(),gt=new BABYLON.Vector3(),gM=new BABYLON.Matrix();
+function updGrass(cx,cz){const R=HQ?52:30,C=HQ?.62:.8,d=SPL.data[SPL.st];let n=0;if(!d){GR.thinInstanceCount=0;return}
+  const i0=Math.floor((cx-R)/C),i1=Math.ceil((cx+R)/C),j0=Math.floor((cz-R)/C),j1=Math.ceil((cz+R)/C);
+  for(let i=i0;i<=i1&&n<GMAX;i++)for(let j=j0;j<=j1&&n<GMAX;j++){const h1=hash(i,j),h2=hash(j+.3,i+.7),x=(i+h1)*C,z=(j+h2)*C,dd=Math.hypot(x-cx,z-cz);if(dd>R||Math.abs(x)>HALF-2||Math.abs(z)>HALF-2)continue;
+    const u=Math.round(gx(x)),v=N-1-Math.round(gy(z)),k=(v*N+u)*4;if(u<0||v<0||u>=N||v>=N)continue;const w=d[k]/255;if(w<.35||hash(i+.5,j+.9)>w*1.1)continue;
+    const sc=(.7+h1*.6)*Math.min(1,(R-dd)/10+.2);gs.set(sc,sc*(.8+h2*.6),sc);BABYLON.Quaternion.RotationYawPitchRollToRef(h2*6.28,0,0,gq);gt.set(x,H(x,z)-.04,z);BABYLON.Matrix.ComposeToRef(gs,gq,gt,gM);gM.copyToArray(gBuf,n*16);
+    const t=.85+hash(i+.1,j+.2)*.3,y=hash(i+.3,j+.4);gCol.set([t*(1+y*.15),t,t*(1-y*.2),1],n*4);n++}
+  GR.thinInstanceCount=n;GR.thinInstanceBufferUpdated('matrix');GR.thinInstanceBufferUpdated('color')}
+scene.onBeforeRenderObservable.add(()=>{const c=scene.activeCamera,p=c===arc?arc.position:walk.position,low=p.y-H(p.x,p.z)<110;
+  GR.setEnabled(low);if(!low)return;if(!lastG||Math.hypot(p.x-lastG[0],p.z-lastG[1])>4||lastG[2]!==SPL.st){lastG=[p.x,p.z,SPL.st];updGrass(p.x,p.z)}});
+
+/* ---------- mraky ---------- */
+const CL=BABYLON.MeshBuilder.CreateGround('clouds',{width:9000,height:9000},scene);CL.position.y=1150;CL.rotation.z=Math.PI;
+{const ct=new BABYLON.Texture((window.KAL_TEX&&KAL_TEX['tex/clouds.png'])||'tex/clouds.png',scene);ct.hasAlpha=true;ct.uScale=ct.vScale=4;const cm=new BABYLON.StandardMaterial('clm',scene);cm.diffuseTexture=ct;cm.useAlphaFromDiffuseTexture=true;cm.disableLighting=true;cm.emissiveColor=new BABYLON.Color3(1,1,1);cm.backFaceCulling=false;cm.alpha=.9;CL.material=cm;CL.applyFog=false;CL.isPickable=false;
+ scene.onBeforeRenderObservable.add(()=>{ct.uOffset+=engine.getDeltaTime()*2e-6;ct.vOffset+=engine.getDeltaTime()*1e-6})}
+
+/* ---------- post-processing ---------- */
+const pipe=new BABYLON.DefaultRenderingPipeline('pp',true,scene,[arc,walk]);
+pipe.fxaaEnabled=true;pipe.imageProcessingEnabled=true;const ip=pipe.imageProcessing;ip.toneMappingEnabled=true;ip.toneMappingType=BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;ip.exposure=1.35;ip.contrast=1.1;
+ip.vignetteEnabled=true;ip.vignetteWeight=1.4;ip.vignetteColor=new BABYLON.Color4(0,0,0,0);
+pipe.bloomEnabled=true;pipe.bloomThreshold=.9;pipe.bloomWeight=.22;pipe.bloomKernel=48;pipe.sharpenEnabled=true;pipe.sharpen.edgeAmount=.22;
+function setQuality(on){HQ=on;try{localStorage.setItem('kalHQ',on?'1':'0')}catch(e){}
+  treeShadows(on);
+  engine.setHardwareScalingLevel(1/Math.min(window.devicePixelRatio||1,on?1.5:1));lastG=null;
+  const b=document.querySelector('#qbt');if(b){b.textContent=on?'Kvalita: vysoká':'Kvalita: nízká';b.setAttribute('aria-pressed',on)}}
+/* ---------- denní doba ---------- */
+let tod=15.5,state='790';const fogC=new BABYLON.Color3();
+function setTime(t){tod=t;
+  const k=(t-6)/12,el=Math.sin(Math.max(-.15,Math.min(1.15,k))*Math.PI)*.95,az=Math.PI*(.5+k);
+  const dir=new BABYLON.Vector3(Math.cos(az)*Math.cos(el),Math.sin(el),-Math.sin(az)*Math.cos(el));
+  sun.direction=dir.scale(-1);sun.position=new BABYLON.Vector3(PATCH.cx,H(cxm,czm),PATCH.cz).add(dir.scale(600));sky.sunPosition=dir.scale(100);
+  const day=Math.max(0,Math.min(1,el/.35)),war=state==='war'?.75:1;
+  sun.intensity=(.15+1.6*day)*war;sun.diffuse=BABYLON.Color3.Lerp(new BABYLON.Color3(1,.55,.3),new BABYLON.Color3(1,.96,.88),day);
+  hemi.intensity=state==='war'?.55+.3*day:.25+.55*day;hemi.diffuse=BABYLON.Color3.Lerp(new BABYLON.Color3(.55,.5,.6),new BABYLON.Color3(.85,.9,1),day);
+  sky.luminance=.55+.45*day;CL.material.emissiveColor=BABYLON.Color3.Lerp(new BABYLON.Color3(1,.62,.45),new BABYLON.Color3(1,1,1),day).scale(state==='war'?.55:.6+.4*day);
+  BABYLON.Color3.LerpToRef(new BABYLON.Color3(.42,.33,.32),new BABYLON.Color3(.72,.78,.82),day,fogC);
+  if(state==='war')BABYLON.Color3.LerpToRef(fogC,new BABYLON.Color3(.38,.3,.26),.5,fogC);
+  if(typeof ip!=='undefined')ip.exposure=state==='war'?2.1:1.35;
+  scene.fogColor=fogC;scene.clearColor=new BABYLON.Color4(fogC.r,fogC.g,fogC.b,1);scene.fogDensity=state==='war'?.0009:.0006;
+  fireLights.forEach(l=>l.intensity=state==='war'?(1.8-day):0);
+  const h=Math.floor(t),m=Math.round((t-h)*60);$('#tm').textContent=h+':'+String(m===60?0:m).padStart(2,'0');
+}
+
+/* ---------- nálezy (Hasil–Profantová–Levá 2020, obr. 17, přeneseno do DMR 5G) a směry útoku ---------- */
+const FT={sipka:{n:'šipka',c:'#d62fa0',s:'tri'},trojbrita:{n:'trojbřitá šipka',c:'#4a0f58',s:'tri'},sekera:{n:'zlomek sekery',c:'#c0392b',s:'box'},kovani:{n:'avarské lité kování',c:'#e67e22',s:'ball'},gombik:{n:'gombík',c:'#f5b041',s:'oct'},depot:{n:'depot železných nástrojů',c:'#34495e',s:'itri'},vedro:{n:'kování vědra',c:'#34495e',s:'oct'},rolnicka:{n:'rolnička',c:'#1b1b1b',s:'ball'},struska:{n:'koláč strusky',c:'#1b1b1b',s:'box'}};
+const findParts=[],findMarks=[];let showFinds=true;
+{const shape=k=>{switch(k){case'tri':return BABYLON.MeshBuilder.CreateCylinder('fm',{diameterTop:1.5,diameterBottom:0,height:1.4,tessellation:3},scene);
+   case'itri':return BABYLON.MeshBuilder.CreateCylinder('fm',{diameterTop:0,diameterBottom:1.5,height:1.4,tessellation:3},scene);
+   case'box':return BABYLON.MeshBuilder.CreateBox('fm',{size:1.05},scene);case'oct':return BABYLON.MeshBuilder.CreatePolyhedron('fm',{type:1,size:.75},scene);default:return BABYLON.MeshBuilder.CreateSphere('fm',{diameter:1.15,segments:8},scene)}};
+ const masters={};
+ for(const k in FT){const m=shape(FT[k].s),mt=new BABYLON.StandardMaterial('fmm'+k,scene),c=BABYLON.Color3.FromHexString(FT[k].c);mt.emissiveColor=c.scale(1.15);mt.diffuseColor=BABYLON.Color3.Black();mt.disableLighting=true;m.material=mt;m.isVisible=false;m.applyFog=false;masters[k]=m;findParts.push(m)}
+ const stem=BABYLON.MeshBuilder.CreateCylinder('fst',{diameter:.09,height:1,tessellation:4},scene);const sm=new BABYLON.StandardMaterial('fsm',scene);sm.emissiveColor=new BABYLON.Color3(.95,.92,.85);sm.disableLighting=true;stem.material=sm;stem.isVisible=false;findParts.push(stem);
+ const dot=BABYLON.MeshBuilder.CreateDisc('fdt',{radius:.7,tessellation:12},scene);dot.rotation.x=Math.PI/2;dot.bakeCurrentTransformIntoVertices();const dm=new BABYLON.StandardMaterial('fdm',scene);dm.emissiveColor=new BABYLON.Color3(1,1,1);dm.disableLighting=true;dm.alpha=.7;dm.zOffset=-4;dot.material=dm;dot.isVisible=false;findParts.push(dot);
+ (D.finds||[]).forEach(([x,z,t])=>{if(!FT[t])return;const gy=H(x,z);const h=masters[t].createInstance('f'),s=stem.createInstance('fs'),d=dot.createInstance('fd');d.position.set(x,gy+.12,z);findMarks.push({h,s,d,x,z,gy})});
+ scene.onBeforeRenderObservable.add(()=>{if(!showFinds)return;const c=scene.activeCamera.position;for(const f of findMarks){const k=Math.max(1,Math.min(10,Math.hypot(c.x-f.x,c.y-f.gy,c.z-f.z)/60));f.h.scaling.setAll(k);f.h.position.set(f.x,f.gy+1.9*k+.3,f.z);f.s.scaling.y=1.9*k;f.s.position.set(f.x,f.gy+.95*k,f.z);f.s.scaling.x=f.s.scaling.z=Math.min(3,k);f.d.scaling.setAll(Math.min(4,k))}});
+}
+/* šipky útoku: přehozené přes terén, s pohyblivými šipkami ve směru útoku */
+function mkChev(){const tChev=new BABYLON.DynamicTexture('chev',{width:256,height:128},scene,true);{const c=tChev.getContext();c.clearRect(0,0,256,128);c.fillStyle='rgba(200,30,25,.38)';c.fillRect(0,0,256,128);c.fillStyle='rgba(255,70,50,.95)';
+ for(const x0 of[20,148]){c.beginPath();c.moveTo(x0,8);c.lineTo(x0+60,64);c.lineTo(x0,120);c.lineTo(x0+34,120);c.lineTo(x0+94,64);c.lineTo(x0+34,8);c.closePath();c.fill()}tChev.update();tChev.hasAlpha=true}return tChev}
+const arrows=[];
+function attackArrow(P,w){const pts=[];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L/5));for(let k=0;k<n;k++)pts.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}pts.push(P[P.length-1]);
+  let len=0;for(let i=1;i<pts.length;i++)len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+  const headL=w*2.2;let acc=0,cut=pts.length-1;for(let i=pts.length-1;i>0;i--){acc+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(acc>=headL){cut=i;break}}
+  const body=pts.slice(0,cut+1),L=[],R=[];const lift=(x,z)=>Math.max(H(x,z),H(x+3,z),H(x-3,z),H(x,z+3),H(x,z-3))+2.5;
+  body.forEach((p,i)=>{const a=body[Math.max(0,i-1)],b=body[Math.min(body.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l,nz=(b[0]-a[0])/l;
+    L.push(new BABYLON.Vector3(p[0]+nx*w/2,lift(p[0]+nx*w/2,p[1]+nz*w/2),p[1]+nz*w/2));R.push(new BABYLON.Vector3(p[0]-nx*w/2,lift(p[0]-nx*w/2,p[1]-nz*w/2),p[1]-nz*w/2))});
+  const rb=BABYLON.MeshBuilder.CreateRibbon('atk',{pathArray:[L,R],sideOrientation:BABYLON.Mesh.DOUBLESIDE},scene);
+  const tx=mkChev();tx.uScale=(len-headL)/(w*1.6);const mt=new BABYLON.StandardMaterial('atkm',scene);mt.diffuseTexture=tx;mt.useAlphaFromDiffuseTexture=true;mt.emissiveColor=new BABYLON.Color3(1,1,1);mt.disableLighting=true;mt.backFaceCulling=false;mt.zOffset=-6;rb.material=mt;rb.applyFog=false;rb.isPickable=false;
+  const e=pts[pts.length-1],s=pts[cut],dx=e[0]-s[0],dz=e[1]-s[1],dl=Math.hypot(dx,dz)||1,nx=-dz/dl,nz=dx/dl,hw=w*1.25;
+  const HL=[],HR=[];for(let i=0;i<=10;i++){const t=i/10,bx=s[0]+dx*t,bz=s[1]+dz*t,ww=hw*(1-t);HL.push(new BABYLON.Vector3(bx+nx*ww,lift(bx+nx*ww,bz+nz*ww),bz+nz*ww));HR.push(new BABYLON.Vector3(bx-nx*ww,lift(bx-nx*ww,bz-nz*ww),bz-nz*ww))}
+  const hd=BABYLON.MeshBuilder.CreateRibbon('atkh',{pathArray:[HL,HR],sideOrientation:BABYLON.Mesh.DOUBLESIDE},scene);
+  const hm=new BABYLON.StandardMaterial('atkhm',scene);hm.emissiveColor=new BABYLON.Color3(1,.27,.2);hm.disableLighting=true;hm.backFaceCulling=false;hm.alpha=.95;hm.zOffset=-6;hd.material=hm;hd.applyFog=false;
+  arrows.push({rb,hd,tx});return pts[Math.floor(pts.length*.45)]}
+scene.onBeforeRenderObservable.add(()=>{if(!showFinds)return;const dt=engine.getDeltaTime()/1000;arrows.forEach(a=>a.tx.uOffset-=dt*.9)});
+const FA=D.findAnchors||{};
+let atkMid1=null,atkMid2=null;const ATK=[];
+if(FA.arrB){const e=FA.arrB,s=[Math.min(HALF-12,e[0]+505),e[1]+70];atkMid1=attackArrow([s,[e[0]+(s[0]-e[0])*.45,e[1]+(s[1]-e[1])*.45+8],e],13);ATK[0]={s,e}}
+if(FA.arrA){const e=FA.arrA;let s=[e[0]+600,e[1]-117];const t=Math.min(1,(e[1]-(-HALF+14))/117,(HALF-14-e[0])/600);s=[e[0]+600*t,e[1]-117*t];
+  const mid=[(s[0]+e[0])/2,(s[1]+e[1])/2];let best=mid,bd=1e9;STREAMS.forEach(st=>st.forEach(p=>{const d=Math.hypot(p[0]-mid[0],p[1]-mid[1]);if(d<bd){bd=d;best=[p[0],p[1]]}}));
+  const ctl=bd<220?best:mid,P=[];for(let i=0;i<=24;i++){const t=i/24,u=1-t;P.push([u*u*s[0]+2*u*t*ctl[0]+t*t*e[0],u*u*s[1]+2*u*t*ctl[1]+t*t*e[1]])}atkMid2=attackArrow(P,13);ATK[1]={s,e}}
+function setFinds(on){showFinds=on;findMarks.forEach(f=>{f.h.setEnabled(on);f.s.setEnabled(on);f.d.setEnabled(on)});arrows.forEach(a=>{a.rb.setEnabled(on);a.hd.setEnabled(on)});
+  const b=document.querySelector('#fbt');if(b)b.setAttribute('aria-pressed',on);const l=document.querySelector('#flegend');if(l)l.style.display=on?'block':'none'}
+{const cnt={};(D.finds||[]).forEach(f=>cnt[f[2]]=(cnt[f[2]]||0)+1);const sym={tri:'▲',itri:'▼',box:'■',ball:'●',oct:'◆'};
+ const ul=document.querySelector('#flegend ul');Object.keys(FT).filter(k=>cnt[k]).forEach(k=>{const li=document.createElement('li'),i=document.createElement('i');i.textContent=sym[FT[k].s];i.style.color=FT[k].c==='#1b1b1b'?'#e8e2d4':FT[k].c;li.append(i,` ${FT[k].n} `);const b=document.createElement('b');b.textContent=cnt[k];li.append(b);ul.appendChild(li)})}
+
+/* ---------- body zájmu ---------- */
+const alt=v=>Math.round(v+400);
+const mainS=STREAMS.reduce((a,s)=>s[s.length-1][2]>a[a.length-1][2]?s:a,STREAMS[0]);
+const bys=mainS?mainS[Math.floor(mainS.length*.55)]:[300,-200];
+const west=RING.reduce((a,r)=>r.x-cxm<a.x-cxm?r:a,RING[0]);
+const tipR=RING.reduce((a,r)=>r.z<a.z?r:a,RING[0]);
+const SX=cxm+(HX-cxm)*.45,SZ=czm+(HZ-czm)*.45;
+const roadX=G.x+G.nx*70,roadZ=G.z+G.nz*70;
+const POI=[
+ {n:'Brána v zářezu valu',x:G.x,z:G.z,y:12,w:[G.x+G.nx*45,G.z+G.nz*45],t:[G.x-G.nx*30,G.z-G.nz*30],pt:.02,p:'V severní hraně plošiny je v DMR 5G zřetelný zářez a vede k němu úvozová cesta. Proto sem umisťuji bránu. Krytou věž nad průchodem s pletenou poprsní a doškovou střechou jsem převzal z kresebných rekonstrukcí raně středověkých bran. Na Kalu ji nález nedokládá.'},
+ {n:'Úvoz k bráně',x:roadX,z:roadZ,y:6,w:[roadX+G.nx*40,roadZ+G.nz*40],t:[G.x,G.z],pt:.08,p:'V reliéfu se rýsuje mělký zářez cesty, který stoupá od severu přímo k zářezu ve valu. Jde o nejpřirozenější přístup na akropoli.'},
+ {n:'Val s kamennou plentou',x:west.x,z:west.z,y:6,w:[west.x+west.nx*8,west.z+west.nz*8],t:[west.x-west.nx*20,west.z-west.nz*20],pt:-.32,p:'Hradbu jsem posadil na hřeben valu podle DMR 5G. Čelo valu tvořila zeď z pískovce kladeného na sucho, za ní dřevěný rošt vyplněný hlínou, což dokládá výzkum. Kůlová palisáda na koruně, ochoz na sloupech a věže zhruba po 115 m jsou rekonstrukce podle analogií.'},
+ {n:`Na Kolečku · ${alt(KH)} m`,x:KX,z:KZ,y:13,w:[KX+(cxm-KX)*.35,KZ+(czm-KZ)*.35],t:[KX,KZ],pt:.05,p:`Nejvyšší místo akropole podle DMR 5G (${alt(KH)} m). Dvorec s palisádou je moje hypotéza: lokalita se v literatuře označuje jako hrad či rezidence, ale stavby uvnitř zatím nikdo neodkryl.`},
+ {n:'Akropole',x:cxm,z:czm,y:10,w:[gateIn.x+(cxm-gateIn.x)*.3,gateIn.z+(czm-gateIn.z)*.3],t:[cxm,czm],pt:.05,p:'Plošina uvnitř hradby má podle DMR 5G zhruba 6,2 ha, i s valy a příkopem to odpovídá 7,1 ha z literatury. Svažuje se od západu k východu o 12 až 14 m. Polozemnice jsou typické zahloubené domy raně slovanského období, jejich rozmístění je ilustrační.'},
+ {n:'Jižní cíp',x:tipR.x,z:tipR.z,y:6,w:[tipR.x+(cxm-tipR.x)*.25,tipR.z+(czm-tipR.z)*.25],t:[tipR.x,tipR.z],pt:.1,p:'Plošina se k jihu zužuje do ostrého cípu nad soutokem. Ze tří stran ji chrání příkré svahy, takže z údolí vypadá jako stolová hora.'},
+ {n:'Sedlo a předhradí',x:SX,z:SZ,y:8,w:[SX-(HX-cxm)*.15,SZ-(HZ-czm)*.15],t:[HX,HZ],pt:.03,p:'Sedlo mezi akropolí a severním vrcholem. Spolu se severním vrchem tvořilo předhradí, celý komplex měl přes 30 ha.'},
+ {n:`${Math.abs(alt(HH)-484)<=1?'Vrch Hradiště':'Severní vrchol'} · ${alt(HH)} m`,x:HX,z:HZ,y:10,w:[HX,HZ-40],t:[cxm,czm],pt:.06,p:Math.abs(alt(HH)-484)<=1?`Přední vrchol ostrožny. DMR 5G tu dává ${alt(HH)} m, shodně s 484 m z literatury. Do komplexu ho zahrnulo až letecké snímkování.`:`Nejvyšší bod severní části výřezu DMR 5G (${alt(HH)} m). Literatura uvádí pro vrch Hradiště 484 m, jeho vrchol tedy může ležet za okrajem výřezu.`},
+ ...(D.outer&&D.outer.length?[(()=>{const m=D.outer[Math.floor(D.outer.length/2)];return {n:'Zdvojený val',x:m[0],z:m[1],y:5,w:[m[0]+m[2]*22,m[1]+m[3]*22],t:[m[0]-m[2]*15,m[1]-m[3]*15],pt:-.1,p:'V DMR 5G je na severovýchodě, mezi branou a nárožím, asi 11 m před hlavním valem druhý souběžný hřbet v délce zhruba 50 m. Odpovídá to zdvojené severní linii, kterou popisuje literatura: vnější příkop a val, pak berma a vnitřní val. Na zbytku obvodu ho v tomto rozlišení nerozliším.'}})()]:[]),
+ ...(idolOK?[{n:'Ohrada s idoly',x:IX,z:IZ,y:9,w:[IX+Math.sin(IRY)*16,IZ+Math.cos(IRY)*16],t:[IX,IZ],pt:.02,p:'Polozemnice s ohradou z vyřezávaných kůlů podle rekonstrukcí slovanských svatyní, jakou ukazuje třeba skanzen v Groß Raden. Na Kalu kultovní místo doloženo není, jde čistě o ilustraci.'}]:[]),
+ {n:'Údolí Bystřice',x:bys[0],z:bys[1],y:6,w:[bys[0]-30,bys[1]],t:[cxm,czm],pt:-.15,p:'Tok je odvozený odtokovou analýzou z DMR 5G. Plošina se zvedá zhruba 80 až 100 m nad dna údolí.'},
+ ...(FA.A?[{n:'Shluk A · 25 šipek',x:FA.A[0],z:FA.A[1],y:7,layer:1,w:[FA.A[0]+40,FA.A[1]-25],t:[FA.A[0],FA.A[1]],pt:-.15,p:'Jihovýchodní shluk: 25 šipek na svahu 10–50 m pod hranou plošiny, při sklonu asi 24°. Střely mířily do svahu zdola, útok tedy nejspíš vedl od jihovýchodu údolím Bystřice.'}]:[]),
+ ...(FA.B?[{n:'Shluk B · SV roh u brány',x:FA.B[0],z:FA.B[1],y:9,layer:1,w:[FA.B[0]+35,FA.B[1]+10],t:[FA.B[0],FA.B[1]],pt:-.1,p:'Severovýchodní roh u brány: 4 zlomky seker, avarské lité kování a gombík. Sekery a kování ukazují na boj zblízka, pravděpodobně přímo u brány.'}]:[]),
+ ...(FA.C?[{n:'Shluk C · 9 šipek',x:FA.C[0],z:FA.C[1],y:7,layer:1,w:[FA.C[0]-35,FA.C[1]+15],t:[FA.C[0],FA.C[1]],pt:-.12,p:'Severozápadní shluk 9 šipek a avarská kování na svahu pod valem.'}]:[]),
+ ...(FA.N?[{n:'Sever · jen 2 šipky',x:FA.N[0],z:FA.N[1],y:7,layer:1,w:[FA.N[0],FA.N[1]+40],t:[FA.N[0],FA.N[1]-30],pt:-.05,p:'Na severu, kde je val nejsilnější, leží jen 2 šipky. Hlavní útok sem zřejmě nesměřoval.'}]:[]),
+ ...(atkMid1?[{n:'Útok po hřbetu od východu',x:atkMid1[0],z:atkMid1[1],y:14,layer:1,w:[atkMid1[0]+20,atkMid1[1]+6],t:[G.x,G.z],pt:.02,p:'Rekonstruovaný směr útoku po hřbetu od východu k bráně. Začátek šipky míří ke kandidátu tábora 2 (rovná plocha 4,7 ha, 469 m, asi 1 km východně). Na konci, v SV rohu u brány, leží sekery a kování z boje zblízka.'}]:[]),
+ ...(atkMid2?[{n:'Útok údolím Bystřice od JV',x:atkMid2[0],z:atkMid2[1],y:14,layer:1,w:[atkMid2[0]+20,atkMid2[1]-10],t:[FA.A[0],FA.A[1]],pt:-.05,p:'Rekonstruovaný směr útoku údolím Bystřice od jihovýchodu na jižní cíp. Začátek šipky míří ke kandidátu tábora 1 (rovná plocha 10 ha, 452 m, asi 1 km jihovýchodně). Cílem je shluk A s 25 šipkami.'}]:[]),
+];
+POI.forEach(p=>{if(p.n.startsWith('Útok')){const A=ATK[p.n.includes('hřbetu')?0:1];if(A){const dx=A.e[0]-A.s[0],dz=A.e[1]-A.s[1];p.air={a:Math.atan2(-dz,-dx),b:.92,r:520,ty:10,cx:(A.s[0]+A.e[0])/2,cz:(A.s[1]+A.e[1])/2}}return}
+  if(!p.layer)return;let ux=p.x-cxm,uz=p.z-czm;const ul=Math.hypot(ux,uz)||1;ux/=ul;uz/=ul;
+  if(!p.n.startsWith('Shluk B')){p.air={a:Math.atan2(uz,ux),b:1.0,r:190,ty:6};return}
+  let wx=p.x-ux*38,wz=p.z-uz*38;for(let k=0;k<12&&!inside(wx,wz);k++){wx-=ux*8;wz-=uz*8}p.w=[wx,wz];p.t=[p.x+ux*25,p.z+uz*25];p.pt=.2});
+const labs=$('#labels');
+POI.forEach(p=>{const b=document.createElement('button');b.className='lab';b.textContent=p.n;b.onclick=()=>goPoi(p);labs.appendChild(b);p.el=b;p.v=new BABYLON.Vector3(p.x,H(p.x,p.z)+p.y,p.z)});
+function showCard(p){$('#ct').textContent=p.n;$('#cp').textContent=p.p;$('#card').style.display='block'}
+$('#cx').onclick=()=>$('#card').style.display='none';
+let showLabels=true;
+$('#lbt').onclick=()=>{showLabels=!showLabels;$('#lbt').setAttribute('aria-pressed',showLabels);labs.style.display=showLabels?'':'none'};
+const tmpV=new BABYLON.Vector3();
+function placeLabels(){if(!showLabels)return;const cam=scene.activeCamera,vm=cam.getViewMatrix(),tm=scene.getTransformMatrix(),vp=cam.viewport.toGlobal(engine.getRenderWidth(),engine.getRenderHeight()),sc=engine.getHardwareScalingLevel();
+  for(const p of POI){if(p.layer&&!showFinds){p.el.style.visibility='hidden';continue}BABYLON.Vector3.TransformCoordinatesToRef(p.v,vm,tmpV);const dist=tmpV.length();
+    if(tmpV.z<1||dist>2400){p.el.style.visibility='hidden';continue}
+    const s=BABYLON.Vector3.Project(p.v,BABYLON.Matrix.IdentityReadOnly,tm,vp);
+    p.el.style.visibility='visible';p.el.style.transform=`translate(${s.x*sc}px,${s.y*sc-14}px) translate(-50%,-100%)`;p.el.style.opacity=dist>1400?.6:1}}
+
+/* ---------- období ---------- */
+function setState(st){state=st;
+  document.querySelectorAll('#state button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st));
+  const isBuilt=st!=='now';
+  [...built,...wallParts,...gateParts,...court].forEach(m=>m.setEnabled(isBuilt));
+  paint(isBuilt?'790':'now');setTrees(st);lastG=null;
+  calm.forEach(p=>{if(st==='790')p.start();else{p.stop();p.reset()}});
+  warFx.forEach(p=>{if(st==='war')p.start();else{p.stop();p.reset()}});
+  $('#banner').style.display=st==='war'?'block':'none';
+  $('#sub').textContent=st==='now'?`Dnešní stav · DMR 5G, akropole ${alt(KH)} m n. m.`:st==='war'?'Hypotetická scéna zániku':`Rekonstrukce kolem roku 790 · terén z DMR 5G`;
+  if(st==='war'&&tod<17)$('#time').value=18.4;if(st!=='war'&&tod>18)$('#time').value=15.5;
+  setTime(+$('#time').value);
+}
+
+/* ---------- ovládání ---------- */
+let mode='air',yaw=0,pitch=0,eyeY=0;const keys={};
+const coarse=matchMedia('(pointer:coarse)').matches;
+function setMode(m){mode=m;$('#bAir').setAttribute('aria-pressed',m==='air');$('#bWalk').setAttribute('aria-pressed',m==='walk');
+  if(m==='air'){scene.activeCamera=arc;arc.attachControl(canvas,true);$('#pad').style.display='none';hint('Táhni myší nebo prstem pro otáčení · kolečkem nebo dvěma prsty přiblížíš · klikni na popisek')}
+  else{arc.detachControl();scene.activeCamera=walk;eyeY=0;$('#pad').style.display=coarse?'grid':'none';hint(coarse?'Šipky vlevo dole – chůze · táhni prstem – rozhlížení':'W A S D nebo šipky – chůze · Shift – běh · táhni myší – rozhlížení')}}
+function placeWalk(x,z,tx,tz,pt=.05){walk.position.set(x,H(x,z)+1.7,z);yaw=Math.atan2(tx-x,tz-z);pitch=pt;walk.rotation.set(pitch,yaw,0);eyeY=0}
+function goPoi(p){showCard(p);
+  if(p.air){if(mode!=='air')setMode('air');const cx=p.air.cx??p.x,cz=p.air.cz??p.z;arc.setTarget(new BABYLON.Vector3(cx,H(cx,cz)+p.air.ty,cz));arc.alpha=p.air.a;arc.beta=p.air.b;arc.radius=p.air.r;return}
+  if(mode!=='walk')setMode('walk');placeWalk(p.w[0],p.w[1],p.t[0],p.t[1],p.pt)}
+$('#bAir').onclick=()=>setMode('air');
+$('#bWalk').onclick=()=>{if(mode!=='walk'){setMode('walk');placeWalk(G.x+G.nx*45,G.z+G.nz*45,G.x,G.z,.02)}};
+document.querySelectorAll('#state button').forEach(b=>b.onclick=()=>setState(b.dataset.s));
+$('#time').oninput=e=>setTime(+e.target.value);
+let ht;function hint(t){const h=$('#hint');h.textContent=t;h.style.opacity=1;clearTimeout(ht);ht=setTimeout(()=>h.style.opacity=0,6000)}
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=true});
+addEventListener('keyup',e=>{keys[e.code]=false});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+let drag=null;
+canvas.addEventListener('pointerdown',e=>{if(mode!=='walk')return;drag={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;yaw+=(e.clientX-drag.x)*.0045;pitch=Math.max(-1.2,Math.min(1.2,pitch+(e.clientY-drag.y)*.0045));drag.x=e.clientX;drag.y=e.clientY});
+const endDrag=e=>{if(drag&&e.pointerId===drag.id)drag=null};canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
+const pad={};
+document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{pad[k]=true;b.setPointerCapture(e.pointerId);e.preventDefault()});const up=()=>pad[k]=false;b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up)});
+scene.onBeforeRenderObservable.add(()=>{
+  if(mode!=='walk')return;
+  const dt=Math.min(.05,engine.getDeltaTime()/1000);
+  const f=(keys.KeyW||keys.ArrowUp||pad.f?1:0)-(keys.KeyS||keys.ArrowDown||pad.b?1:0),st=(keys.KeyD?1:0)-(keys.KeyA?1:0),turn=(keys.ArrowRight||pad.r?1:0)-(keys.ArrowLeft||pad.l?1:0);
+  yaw+=turn*1.6*dt;const sp=(keys.ShiftLeft||keys.ShiftRight?9:3.6)*dt,fx=Math.sin(yaw),fz=Math.cos(yaw);
+  let x=walk.position.x+(fx*f+fz*st)*sp,z=walk.position.z+(fz*f-fx*st)*sp;const E=HALF-3;x=Math.max(-E,Math.min(E,x));z=Math.max(-E,Math.min(E,z));
+  const gy=H(x,z)+1.7;eyeY=eyeY?eyeY+(gy-eyeY)*Math.min(1,dt*10):gy;walk.position.set(x,eyeY,z);walk.rotation.set(pitch,yaw,0);
+});
+scene.onAfterRenderObservable.add(placeLabels);
+
+/* ---------- start ---------- */
+setState('790');setQuality(HQ);setFinds(false);
+document.querySelector('#fbt').onclick=()=>setFinds(!showFinds);
+document.querySelector('#qbt').onclick=()=>setQuality(!HQ);
+let shown=false;const reveal=()=>{if(shown)return;shown=true;$('#load').style.display='none';hint('Táhni myší nebo prstem pro otáčení · kolečkem nebo dvěma prsty přiblížíš · klikni na popisek')};
+scene.executeWhenReady(reveal);setTimeout(reveal,12000);
+engine.runRenderLoop(()=>scene.render());
+addEventListener('resize',()=>engine.resize());
+window.__kal={setFinds,scene,engine,setState,setTime,setMode,placeWalk,goPoi,POI,arc};
+}
+}
+</script>
+</body>
+</html>
