@@ -1,1 +1,263 @@
-<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kal – historická rekonstrukce</title><meta http-equiv="refresh" content="0;url=Hradiste_Kal.html"><a href="Hradiste_Kal.html">Spustit rekonstrukci</a></html>
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10353a">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Mapová archeologie | 3D atlas českých hradišť">
+  <meta property="og:description" content="Objevujte česká hradiště v interaktivních 3D LiDAR modelech. Měření, výškové profily a archeologický kontext.">
+  <link rel="icon" type="image/svg+xml" href="/assets/logo-lma.svg">
+  <meta name="description" content="Mapová archeologie: veřejný 3D atlas českých hradišť, reliéfů a modelů pro 3D tisk.">
+  <title>Mapová archeologie | 3D atlas hradišť</title>
+  <style>
+    :root { --ink:#e9eadf;--muted:#b7c3ba;--gold:#e9bf75;--bg:#0e1c1d;--panel:#172a2a;--line:rgba(235,234,215,.13);--radius:22px }
+    * { box-sizing:border-box }
+    html { scroll-behavior:smooth }
+    body { margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif }
+    button,input { font:inherit }
+    button,a { -webkit-tap-highlight-color:transparent }
+    a { color:inherit;text-decoration:none }
+    button:focus-visible,a:focus-visible,input:focus-visible { outline:3px solid #edbf72;outline-offset:3px }
+    .wrap { width:min(1200px,calc(100% - 40px));margin:auto }
+    header { position:sticky;top:0;z-index:20;background:rgba(14,28,29,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line) }
+    .header { min-height:74px;display:flex;align-items:center;justify-content:space-between;gap:24px }
+    .brand { display:flex;align-items:center;gap:13px;font-weight:750;letter-spacing:.02em }
+    .brandmark { display:grid;place-items:center;width:40px;height:40px;border:1px solid #a89263;border-radius:13px;color:var(--gold);font-size:22px }
+    nav { display:flex;gap:25px;color:#d4dad2;font-size:14px }
+    nav a:hover { color:var(--gold) }
+    .hero { padding:76px 0 46px;position:relative }
+    .eyebrow { margin:0 0 18px;color:var(--gold);font-size:13px;font-weight:760;letter-spacing:.18em;text-transform:uppercase }
+    h1,h2,h3,p { margin-top:0 }
+    h1 { font:700 clamp(42px,6.4vw,78px)/1.07 Georgia,serif;letter-spacing:-.04em;max-width:840px;margin-bottom:23px }
+    .intro { font-size:clamp(17px,2vw,20px);max-width:710px;color:var(--muted) }
+    .actions { display:flex;gap:12px;flex-wrap:wrap;margin-top:32px }
+    .btn { cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 20px;border-radius:11px;border:1px solid #d8ac68;background:var(--gold);color:#172321;font-weight:700;font-size:14px;transition:transform .15s,background .15s }
+    .btn:hover { transform:translateY(-2px);background:#f3cc8d }
+    .btn.secondary { color:var(--ink);background:transparent;border-color:#526763 }
+    .btn.secondary:hover { background:#253837 }
+    .statline { padding:27px 0;display:flex;gap:35px;flex-wrap:wrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:#c9d3ca;font-size:14px }
+    .statline b { color:var(--gold) }
+    section { padding:60px 0 }
+    .sectionheading { display:flex;align-items:end;justify-content:space-between;gap:22px;flex-wrap:wrap;margin-bottom:25px }
+    h2 { font:700 clamp(29px,4vw,42px)/1.15 Georgia,serif;letter-spacing:-.025em;margin-bottom:0 }
+    .sectionheading p { margin:0;max-width:490px;color:var(--muted);font-size:14px }
+    .viewer-shell { overflow:hidden;background:#16292a;border:1px solid #455753;border-radius:var(--radius);box-shadow:0 24px 70px #06101088 }
+    .viewer-top { display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;padding:18px 24px;border-bottom:1px solid var(--line) }
+    .viewer-top strong { font-size:16px }
+    .viewer-top small { display:block;color:var(--muted);font-size:12px;margin-top:2px }
+    .tag { align-self:center;padding:5px 11px;border:1px solid #9e875c;border-radius:30px;color:var(--gold);font-size:12px;font-weight:650 }
+    #viewer { height:min(58vw,510px);min-height:320px;position:relative;background:radial-gradient(ellipse at 50% 35%,#36504b,#142626 70%) }
+    #viewer iframe { display:block;width:100%;height:100%;border:0;background:#10151c }
+    #viewer canvas { display:block;width:100%;height:100%;touch-action:none }
+    .viewer-overlay { position:absolute;pointer-events:none;left:20px;bottom:17px;color:#e1e6dc;font-size:12px;background:#0a1819b8;border:1px solid #ffffff22;border-radius:9px;padding:6px 10px }
+    .viewer-tools { padding:17px 21px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;border-top:1px solid var(--line) }
+    .tool { cursor:pointer;background:#253938;color:var(--ink);border:1px solid #53625c;border-radius:9px;padding:8px 13px;font-size:13px }
+    .tool:hover { background:#314746 }
+    #upload { display:none }
+    #viewer-status { flex:1;min-width:200px;color:var(--muted);font-size:12px }
+    .notice { color:#c8d1c7;font-size:13px;padding:12px 3px 0;max-width:950px }
+    .cards { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:stretch }
+    .site-card { display:flex;flex-direction:column;overflow:hidden;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:17px;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease }
+    .site-link:hover { transform:translateY(-4px);border-color:#a38a5e;box-shadow:0 18px 38px #0004 }
+    .site-link:focus-visible { outline:3px solid var(--gold);outline-offset:3px }
+    .site-art { position:relative;height:174px;overflow:hidden;background:#273d39 }
+    .site-art img { display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s ease,filter .3s ease;filter:contrast(1.1) saturate(.86) }
+    .site-link:hover .site-art img { transform:scale(1.075);filter:contrast(1.12) saturate(1.05) }
+    .site-art::after { content:"";pointer-events:none;position:absolute;z-index:1;inset:45% 0 0;background:linear-gradient(transparent,#0d252680) }
+    .site-art span { position:absolute;top:13px;right:13px;z-index:2;border:1px solid #ffe6b288;border-radius:25px;padding:4px 10px;color:#ffebc9;background:#142b2be0;font-size:10px;font-weight:750;letter-spacing:.045em;white-space:nowrap }
+    .site-art.placeholder { background:radial-gradient(ellipse at 35% 75%,#53685d 0 15%,transparent 40%),linear-gradient(135deg,#2b4846,#192e34 60%,#122629) }
+    .site-art.placeholder::before { content:"";position:absolute;inset:-65%;transform:rotate(-14deg);background:repeating-radial-gradient(ellipse at 45% 54%,transparent 0 13px,#d9d3a52e 14px 15px,transparent 16px 28px) }
+    .site-card .site-body { padding:19px 20px 20px;display:flex;flex-direction:column;flex:1;gap:8px }
+    .site-body h3 { margin:0;font:700 24px/1.2 Georgia,serif }
+    .site-body p { margin:0;color:var(--muted);font-size:13px;line-height:1.48 }
+    .site-body .openmodel { color:var(--gold);font-weight:750;margin-top:auto;padding-top:8px }
+    .site-body .disclaimer { font-size:11px;color:#adbcaf }
+    @media (prefers-reduced-motion:reduce) { .site-card,.site-art img { transition:none } }
+        .about { display:grid;grid-template-columns:1.1fr .9fr;gap:32px;background:#19302d;border:1px solid var(--line);border-radius:22px;padding:34px }
+    .about p { color:var(--muted) }
+    .steps { display:grid;gap:14px }
+    .step { display:flex;align-items:flex-start;gap:14px;font-size:14px }
+    .number { flex:0 0 30px;height:30px;border-radius:50%;background:#344844;color:var(--gold);font-weight:750;display:grid;place-items:center }
+    footer { border-top:1px solid var(--line);padding:28px 0 42px;color:var(--muted);font-size:13px }
+    .foot { display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap }
+    @media(max-width:900px) { .cards { grid-template-columns:repeat(2,minmax(0,1fr)) } .about { grid-template-columns:1fr } }
+    @media(max-width:600px) { .wrap { width:calc(100% - 28px) } .hero { padding-top:45px } nav { gap:12px;font-size:12px } .brand span:last-child { max-width:120px;line-height:1.2 } .cards { grid-template-columns:1fr } .viewer-top,.viewer-tools { padding:15px } #viewer { min-height:310px } .about { padding:23px } .statline { gap:13px 24px } }
+    @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto } * { transition:none!important } }
+    .site-link { display:block; color:inherit; transition:transform .15s, border-color .15s } .site-link:hover {transform:translateY(-4px);border-color:#c9a56d} .openmodel {margin:12px 0 0!important; color:#edc485!important; font-weight:700} 
+  
+/* LMA brand refresh 2026: visual system inspired by the supplied project logo */
+:root{--ink:#f4f5eb;--muted:#bfd1ca;--gold:#dfb64b;--bg:#0c2227;--panel:#153136;--line:rgba(225,234,220,.15);--radius:19px}
+html{scroll-padding-top:96px}
+body{background:radial-gradient(circle at 88% 9%,rgba(26,82,88,.32),transparent 31%),radial-gradient(circle at 8% 47%,rgba(18,71,70,.2),transparent 36%),var(--bg);letter-spacing:.003em}
+header{background:rgba(11,34,39,.95);box-shadow:0 8px 35px #06141655;border-bottom:1px solid #40626870}
+.header{min-height:88px;gap:20px}
+.brand{gap:12px;letter-spacing:.035em;font-size:15px;line-height:1.15}
+.brand-logo{width:54px;height:54px;display:block;object-fit:contain;border-radius:50%;box-shadow:0 0 0 2px rgba(223,182,75,.28),0 5px 24px #0005;background:white;flex-shrink:0}
+.brand-copy{display:flex;flex-direction:column;gap:5px}
+.brand-copy small{font-weight:600;font-size:10px;color:#b3c9c2;letter-spacing:.13em}
+nav{align-items:center;gap:24px}
+nav>a{font-weight:600;transition:color .2s}
+.nav-social,.footer-facebook{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid rgba(223,182,75,.45);border-radius:10px;color:#f0d18a;white-space:nowrap}
+.nav-social:hover,.footer-facebook:hover{background:#293e3c;color:#ffe1a4}
+.facebook-symbol{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#dbb658;color:#112c31;font:bold 18px/1 Arial,sans-serif;padding-top:3px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.85fr);align-items:center;column-gap:55px;min-height:565px;padding-top:66px;padding-bottom:70px}
+.hero-copy{min-width:0}
+.hero .eyebrow{display:flex;align-items:center;gap:12px;letter-spacing:.14em;font-size:12px}
+.eyebrow-rule{width:26px;height:1px;background:var(--gold);display:inline-block;flex-shrink:0}
+.hero h1{font-size:clamp(42px,5.5vw,72px);max-width:850px;margin-bottom:25px}
+.title-accent{color:#f1c86d}
+.hero .intro{line-height:1.75;color:#cad8d2;max-width:690px}
+.hero-benefits{display:flex;flex-wrap:wrap;gap:12px 21px;margin-top:34px;color:#d2ded7;font-size:12px}
+.hero-benefits span{display:inline-flex;align-items:center;gap:4px}
+.btn{box-shadow:0 7px 22px #071c2070;min-height:47px}
+.btn.secondary{border-color:#718982}
+.hero-display{position:relative;isolation:isolate;overflow:hidden;min-height:435px;padding:23px;display:flex;flex-direction:column;justify-content:space-between;gap:20px;border-radius:24px;border:1px solid rgba(215,181,101,.32);background:radial-gradient(circle at 50% 40%,#306269 0,#1a4147 41%,#102c33 78%);box-shadow:0 26px 70px #020f1490,inset 0 1px 0 #ffffff14}
+.hero-display:before{content:"";position:absolute;inset:-30%;z-index:-1;background:repeating-radial-gradient(ellipse at 52% 42%,transparent 0 21px,rgba(220,184,92,.12) 22px 23px,transparent 24px 43px);transform:rotate(-12deg)}
+.hero-display-top{display:flex;justify-content:space-between;gap:12px;align-items:start;color:#d5dccc;text-transform:uppercase;font-size:9px;letter-spacing:.17em;font-weight:750}
+.hero-display-top span:last-child{text-align:right}
+.hero-logo-shell{align-self:center;display:grid;place-items:center;width:min(68%,250px);aspect-ratio:1;border-radius:50%;box-shadow:0 14px 50px #0008,0 0 0 11px #e9c86e17,0 0 0 12px #e9c86e25;background:#fff;transition:transform .25s ease}
+.hero-logo-shell:hover{transform:translateY(-4px)}
+.hero-logo-shell img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.hero-display-bottom{display:flex;align-items:end;justify-content:space-between;gap:14px}
+.hero-display-bottom div{display:flex;flex-direction:column;gap:3px}
+.hero-display-bottom strong{font:700 24px/1.15 Georgia,serif}
+.hero-display-bottom div span{font-size:12px;color:#d7e4df}
+.round-social{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#112d33;background:#e3bb65;width:58px;height:43px;border-radius:12px;font:bold 21px Arial,sans-serif}
+.round-social span{font:14px system-ui}
+.round-social:hover{background:#ffe0a2}
+.statline{gap:22px 32px;padding:23px 0;border-color:rgba(223,182,75,.27)}
+.statline span{display:flex;align-items:center;gap:7px}
+.statline b{font-weight:800;font-size:18px}
+section{padding-top:72px;padding-bottom:72px}
+.sectionheading{margin-bottom:29px}
+.sectionheading h2{max-width:690px}
+.sectionheading p{line-height:1.6}
+.viewer-shell{box-shadow:0 22px 55px #03131877;border-color:#546c66}
+.viewer-top{background:#183538}
+.viewer-top strong{font-size:18px}
+.tag{background:rgba(224,185,87,.08);letter-spacing:.04em}
+.viewer-tools{background:#152d30}
+.tool{font-weight:650;text-decoration:none}
+.cards{gap:19px}
+.site-card{border-color:#45605b82;box-shadow:0 11px 30px #03161c36}
+.site-link:hover{box-shadow:0 22px 38px #03161c9c}
+.site-body h3{font-size:23px}
+.site-art{height:182px}
+.site-art.placeholder{background-color:#284b4d}
+.about{background:linear-gradient(140deg,#21403e,#183334);box-shadow:0 15px 40px #071a2059}
+footer{padding:34px 0 28px;background:#091b20;border-top:1px solid #47646170}
+.footer-main{display:flex;justify-content:space-between;align-items:center;gap:25px;flex-wrap:wrap;padding-bottom:30px}
+.footer-brand{display:flex;gap:15px;align-items:center}
+.footer-brand img{border-radius:50%;object-fit:cover;background:white}
+.footer-brand span{display:flex;flex-direction:column;gap:4px}
+.footer-brand strong{letter-spacing:.08em;font-size:15px}
+.footer-brand small,.footer-connect span{color:#b9cbc5;font-size:12px}
+.footer-connect{display:flex;align-items:center;gap:19px;flex-wrap:wrap}
+.footer-facebook{font-size:13px;font-weight:700}
+.foot{border-top:1px solid rgba(225,234,220,.12);padding-top:21px;font-size:12px}
+@media(max-width:1050px){.hero-grid{gap:27px;grid-template-columns:minmax(0,1fr) minmax(270px,.85fr)}.hero-display{min-height:400px}nav{gap:14px}}
+@media(max-width:850px){.header{flex-wrap:wrap;justify-content:center;padding:12px 0;gap:12px}.header nav{width:100%;justify-content:center;flex-wrap:wrap}.hero-grid{grid-template-columns:1fr;gap:36px;min-height:auto}.hero-display{min-height:380px;max-width:590px;width:100%;justify-self:center}.hero h1{max-width:none}}
+@media(max-width:600px){html{scroll-padding-top:148px}.header{align-items:center}.brand-logo{width:46px;height:46px}.brand{font-size:13px}.brand-copy small{font-size:8px;letter-spacing:.1em}header nav{gap:9px 17px;font-size:12px}.nav-social{padding:5px 9px}.hero-grid{padding-top:36px;padding-bottom:48px;gap:28px}.hero h1{font-size:clamp(40px,11vw,56px)}.hero-display{min-height:345px;padding:17px}.hero-logo-shell{width:min(60%,205px)}.hero-display-bottom strong{font-size:21px}.hero-benefits{margin-top:24px;gap:8px 15px}.statline{gap:14px 20px}.statline span{flex-wrap:wrap}.statline b{font-size:16px}section{padding-top:48px;padding-bottom:48px}.site-art{height:195px}.footer-main{gap:22px}.footer-connect{align-items:flex-start;gap:12px}.foot{gap:10px}}
+@media(prefers-reduced-motion:reduce){.hero-logo-shell{transition:none}}
+
+  
+/* Archival imagery: proportional crops, captions, accessible source listing */
+.site-art{height:185px}
+.site-art img{object-position:50% 52%}
+.site-art .photo-label{left:12px;right:auto;top:auto;bottom:12px;background:rgba(10,28,31,.82);border-color:rgba(255,240,200,.35);color:#f4e8ce;font-size:9px;letter-spacing:.06em}
+.site-art span:not(.photo-label){right:12px}
+.site-credit{color:#c8b58b!important;font-size:11px!important;margin-top:2px!important}
+.image-credits{margin-top:22px;padding:15px 19px;border:1px solid #49615a;border-radius:13px;background:#10282b;color:#cad6d0;font-size:12px;line-height:1.65}
+.image-credits summary{cursor:pointer;font-weight:750;color:#edd0a0;list-style-position:inside}
+.image-credits summary:hover{color:#ffe4b5}
+.credit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 23px;padding-top:17px}
+.credit-grid p{margin:0 0 9px;font-size:12px;color:#b5cac2}
+.credit-grid strong{color:#e4ebdf}
+.credit-grid a{color:#edd0a0;text-decoration:underline;text-underline-offset:3px}
+.credit-grid a:hover{color:white}
+@media(max-width:700px){.credit-grid{grid-template-columns:1fr}.image-credits{padding:12px 15px}}
+
+  </style>
+  </head>
+<body>
+  <header><div class="wrap header">
+    <a class="brand" href="#uvod" aria-label="Mapová archeologie – úvodní stránka"><img class="brand-logo" src="/assets/logo-lma.svg" width="54" height="54" alt=""><span class="brand-copy">MAPOVÁ ARCHEOLOGIE<small>3D ATLAS ČESKÝCH HRADIŠŤ</small></span></a>
+    <nav aria-label="Hlavní navigace"><a href="#prohlizec">3D prohlížeč</a><a href="#lokality">Lokality</a><a href="/studio/">Mapové studio</a><a href="#projekt">O projektu</a><a class="nav-social" href="https://www.facebook.com/mapovaarcheologie/" target="_blank" rel="noopener noreferrer" aria-label="Mapová archeologie na Facebooku (otevře se nové okno)"><span class="facebook-symbol" aria-hidden="true">f</span> Facebook <span aria-hidden="true">↗</span></a></nav>
+  </div></header>
+  <main id="uvod">
+    <div class="wrap hero hero-grid"><div class="hero-copy">
+      <p class="eyebrow"><span class="eyebrow-rule"></span> Digitální krajina · Hradiště · Archeologie</p>
+      <h1>Naše minulost.<br><span class="title-accent">V novém rozměru.</span></h1>
+      <p class="intro">Vznikající veřejný atlas českých hradišť. Zkoumejte reliéf, objevujte stopy dávného osídlení a stáhněte si modely Levého Hradce, Věnce, Ústí, Hradišťátka a Češova pro 3D tisk.</p>
+      <div class="actions"><a class="btn" href="#prohlizec">Prozkoumat 3D terén <span aria-hidden="true">↗</span></a><a class="btn secondary" href="#lokality">Katalog lokalit</a><a class="btn secondary" href="/studio/">Otevřít Mapové studio</a></div>
+      <div class="hero-benefits" aria-label="Co atlas nabízí"><span>◉ LiDAR reliéfy</span><span>⌁ Výškové profily</span><span>◇ Terénní měření</span></div>
+    </div>
+    <aside class="hero-display" aria-label="Logo projektu Letecká mapová archeologie">
+      <div class="hero-display-top"><span>LETECKÁ MAPOVÁ ARCHEOLOGIE</span><span>ČESKÁ HRADIŠTĚ · 3D</span></div>
+      <div class="hero-logo-shell"><img src="/assets/logo-lma.svg" alt="Logo LMA – Letecká mapová archeologie" width="230" height="230"></div>
+      <div class="hero-display-bottom"><div><strong>Mapová archeologie</strong><span>Terén, který vypráví příběhy.</span></div><a href="https://www.facebook.com/mapovaarcheologie/" target="_blank" rel="noopener noreferrer" class="round-social" aria-label="Sledovat Mapovou archeologii na Facebooku">f<span aria-hidden="true">↗</span></a></div>
+    </aside>
+    </div>
+    <div class="wrap statline"><span><b>10 modelů</b> Šárka, Kouřim, Závist, Mařín, Levý Hradec, Věnec, Ústí, Hradišťátko, Češov a Kal</span><span><b>GLB</b> pro webové zobrazení</span><span><b>STL</b> Levý Hradec, Věnec, Ústí, Hradišťátko a Češov ke stažení</span><span><b>Otevřený</b> badatelský projekt</span></div>
+    <section id="prohlizec" class="wrap">
+      <div class="sectionheading"><h2>3D prohlížeč – Hradiště Stará Kouřim</h2><p>Prozkoumejte skutečný 3D reliéf Staré Kouřimi. Otáčejte modelem myší nebo prstem, měřte vzdálenosti, vytvářejte výškové profily a podle potřeby načtěte vlastní GLB.</p></div>
+      <div class="viewer-shell">
+        <div class="viewer-top"><div><strong>Hradiště Stará Kouřim</strong><small>3D LiDAR model z dodaného souboru kourim_3d.html</small></div><span class="tag">INTERAKTIVNÍ 3D</span></div>
+        <div id="viewer"><iframe src="/lokality/stara-kourim.html?embed=1" title="Interaktivní 3D LiDAR prohlížeč hradiště Stará Kouřim" loading="eager" allow="fullscreen" allowfullscreen></iframe></div>
+        <div class="viewer-tools"><a class="tool" href="/lokality/stara-kourim.html">⤢ Otevřít velký 3D prohlížeč</a><span id="viewer-status" role="status">Model může chvíli načítat; obsahuje původní nástroje pro měření, profil a práci s GLB.</span></div>
+      </div>
+      <p class="notice"><strong>Odborné upozornění:</strong> Zobrazen je originální 3D export dodaný pro lokalitu Kouřim, nikoli syntetický terén. Export obsahuje označení „LiDAR © ČÚZK“; přesnou georeferenci, úplnost odborných metadat a publikační podmínky je nutné dále ověřit.</p>
+    </section>
+    <section id="lokality" class="wrap">
+      <div class="sectionheading"><h2>Katalog hradišť</h2><p>Deset lokalit s vlastními informačními záznamy a interaktivními 3D modely. Katalog doplňují fotografie lokalit a okolí. U Mařína je zobrazena historická zvonice v osadě, nikoli samotné opevnění hradiště.</p></div>
+      <div class="cards">
+        <a class="site-card site-link" href="/atlas/divoka-sarka.html" aria-label="Detail lokality – Divoké Šárky">
+          <div class="site-art"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Sk%C3%A1ly_a_hradi%C5%A1t%C4%9B_v_Divok%C3%A9_%C5%A0%C3%A1rce.jpg/960px-Sk%C3%A1ly_a_hradi%C5%A1t%C4%9B_v_Divok%C3%A9_%C5%A0%C3%A1rce.jpg" alt="Skály a plošina hradiště v Divoké Šárce, fotografie Elišky Jindříškové" loading="lazy" decoding="async" width="960" height="720" onerror="this.onerror=null;this.src='/assets/thumbnails/divoka-sarka.svg'"><span>INTERAKTIVNÍ 3D</span><span class="photo-label">FOTOGRAFIE LOKALITY</span></div>
+          <div class="site-body"><h3>Divoká Šárka</h3><p>Praha · LiDAR reliéf, měření, výškové profily</p><p class="site-credit">Foto: Eliška Jindříšková · CC BY-SA 4.0</p><p class="openmodel">Detail lokality a 3D model ↗</p></div>
+        </a>
+        <a class="site-card site-link" href="/atlas/stara-kourim.html" aria-label="Detail lokality – hradiště Stará Kouřim">
+          <div class="site-art"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Star%C3%A1_Kou%C5%99im%2C_Libu%C5%A1ino_jez%C3%ADrko.jpg/960px-Star%C3%A1_Kou%C5%99im%2C_Libu%C5%A1ino_jez%C3%ADrko.jpg" alt="Libušino jezírko na lokalitě hradiště Stará Kouřim, fotografie ŠJů" loading="lazy" decoding="async" width="960" height="720" onerror="this.onerror=null;this.style.display='none';this.parentElement.classList.add('placeholder');this.parentElement.querySelector('.photo-label').textContent='NÁHLED NENÍ DOSTUPNÝ'"><span>INTERAKTIVNÍ 3D</span><span class="photo-label">FOTOGRAFIE LOKALITY</span></div>
+          <div class="site-body"><h3>Hradiště Stará Kouřim</h3><p>Kouřim · 3D LiDAR reliéf, měření, profily</p><p class="site-credit">Foto: ŠJů · CC BY-SA 3.0</p><p class="openmodel">Detail lokality a 3D model ↗</p></div>
+        </a>
+        <a class="site-card site-link" href="/atlas/zavist.html" aria-label="Detail lokality – oppida Závist">
+          <div class="site-art"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Keltsk%C3%A9_oppidum_Z%C3%A1vist.jpg/960px-Keltsk%C3%A9_oppidum_Z%C3%A1vist.jpg" alt="Pohled přes Vltavu na návrší keltského oppida Závist, fotografie Dolní Břežany" loading="lazy" decoding="async" width="960" height="640" onerror="this.onerror=null;this.style.display='none';this.parentElement.classList.add('placeholder');this.parentElement.querySelector('.photo-label').textContent='NÁHLED NENÍ DOSTUPNÝ'"><span>INTERAKTIVNÍ 3D</span><span class="photo-label">FOTOGRAFIE LOKALITY</span></div>
+          <div class="site-body"><h3>Oppidum Závist</h3><p>Dolní Břežany · keltské oppidum · LiDAR reliéf, měření a výškové profily</p><p class="site-credit">Foto: Dolní Břežany · CC BY-SA 4.0</p><p class="openmodel">Detail lokality a 3D model ↗</p></div>
+        </a>
+        <a class="site-card site-link" href="/atlas/marin.html" aria-label="Detail lokality – lokality Mařín">
+          <div class="site-art"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Ma%C5%99%C3%ADn_%2802%29.jpg/960px-Ma%C5%99%C3%ADn_%2802%29.jpg" alt="Dřevěná zvonice v osadě Mařín u Jevíčka; nejde o fotografii samotného hradiště. Foto Jiří Komárek." loading="lazy" decoding="async" width="960" height="960" onerror="this.onerror=null;this.src='/assets/thumbnails/marin.svg';this.alt='Stínovaný reliéf z pracovně přiřazeného modelu Mařín';this.parentElement.querySelector('.photo-label').textContent='MODELOVÝ RELIÉF'"><span>INTERAKTIVNÍ 3D</span><span class="photo-label">FOTOGRAFIE OSADY</span></div>
+          <div class="site-body"><h3>Mařín</h3><p>Svitavsko · 3D reliéf, měření, výškové profily</p><p class="site-credit">Foto zvonice v osadě: Jiří Komárek · CC BY-SA 4.0</p><p class="disclaimer">Fotografie nezachycuje samotné hradiště. 3D export je označen „Oblast“; přiřazení k Mařínu je pracovní.</p><p class="openmodel">Detail lokality a 3D model ↗</p></div>
+        </a>
+        <a class="site-card site-link" href="/atlas/levy-hradec.html" aria-label="Detail lokality – Levého Hradce">
+          <div class="site-art"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Kostel_sv._Klimenta%2C_Lev%C3%BD_Hradec.jpg/960px-Kostel_sv._Klimenta%2C_Lev%C3%BD_Hradec.jpg" alt="Kostel svatého Klimenta v areálu hradiště Levý Hradec, fotografie Ondřeje Žváčka" loading="lazy" decoding="async" width="960" height="629" onerror="this.onerror=null;this.src='/assets/thumbnails/levy-hradec.svg'"><span>INTERAKTIVNÍ 3D</span><span class="photo-label">FOTOGRAFIE LOKALITY</span></div>
+          <div class="site-body"><h3>Levý Hradec</h3><p>Žalov u Roztok · raně středověké hradiště a LiDAR reliéf</p><p class="site-credit">Model pro 3D tisk (STL) · ke stažení na stránce lokality</p><p class="site-credit">Foto: Ondřej Žváček · CC BY-SA 4.0</p><p class="openmodel">Detail lokality a 3D model ↗</p></div>
+        </a>
+        <article class="site-card">
+          <a class="site-link" href="/atlas/venec.html" aria-label="Detail lokality – hradiště Věnec"><div class="site-art"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Hrad%C4%8Dany_-_pohled_na_vrch_V%C4%9Bnec_s_hal%C5%A1tatsk%C3%BDm_hradi%C5%A1t%C4%9Bm.JPG/960px-Hrad%C4%8Dany_-_pohled_na_vrch_V%C4%9Bnec_s_hal%C5%A1tatsk%C3%BDm_hradi%C5%A1t%C4%9Bm.JPG" alt="Pohled z Hradčan na vrch Věnec s halštatským hradištěm, foto Krabat77" loading="lazy" decoding="async" width="960" height="720" onerror="this.onerror=null;this.style.display='none';this.parentElement.classList.add('placeholder');this.parentElement.querySelector('.photo-label').textContent='NÁHLED NENÍ DOSTUPNÝ'"><span>INTERAKTIVNÍ 3D</span><span class="photo-label">FOTOGRAFIE LOKALITY</span></div></a>
+          <div class="site-body"><h3><a href="/atlas/venec.html">Hradiště Věnec</a></h3><p>Prachaticko · pravěké hradiště a LiDAR reliéf</p><p class="site-credit">Foto: Krabat77 · CC BY-SA 3.0</p><p class="site-credit">Model pro 3D tisk (STL v ZIP)</p><a class="openmodel" href="/lokality/venec.html">Otevřít 3D model ↗</a><a class="openmodel" href="/lokality/venec_tisk.zip" download>Stáhnout model pro 3D tisk (ZIP) ↓</a></div>
+        </article>
+        <article class="site-card"><a class="site-link" href="/atlas/usti.html" aria-label="Detail hradiště Ústí"><div class="site-art"><img src="https://s3-eu-west-1.amazonaws.com/media.archeologicky-atlas.cz/production/image/2018/07/08/22/45/13/930/usti_1_jpg.jpg" alt="Letecký pohled na Hradištěk od jihu, M. Kalábek, 2015" width="1000" height="668" loading="lazy" decoding="async" onerror="this.hidden=true;this.parentElement.classList.add('placeholder');this.parentElement.querySelector('.photo-label').textContent='NÁHLED NENÍ DOSTUPNÝ'"><span>INTERAKTIVNÍ 3D</span><span class="photo-label">LETECKÁ FOTOGRAFIE</span></div></a><div class="site-body"><h3><a href="/atlas/usti.html">Hradiště Ústí (Hradištěk)</a></h3><p>Přerovsko · 9. až první polovina 10. století</p><p class="site-credit">3D reliéf · měření · STL v ZIP</p><p class="site-credit">Foto: M. Kalábek, 2015 · CC BY-NC 4.0</p><a class="openmodel" href="/atlas/usti.html">Detail lokality a 3D model ↗</a><a href="/lokality/usti_tisk.zip" download>Stáhnout model pro 3D tisk ↓</a></div></article>
+        <article class="site-card"><a class="site-link" href="/atlas/hradistatko.html" aria-label="Detail Hradišťátka"><div class="site-art"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Doln%C3%AD_B%C5%99e%C5%BEany_-_Hra%C4%8Fi%C5%A1%C5%A5%C3%A1tko_%285%29.jpg/960px-Doln%C3%AD_B%C5%99e%C5%BEany_-_Hra%C4%8Fi%C5%A1%C5%A5%C3%A1tko_%285%29.jpg" alt="Lesní terén hradiště Hradišťátko u Dolních Břežan, foto MartinVeselka" width="960" height="640" loading="lazy" decoding="async" onerror="this.hidden=true;this.parentElement.classList.add('placeholder');this.parentElement.querySelector('.photo-label').textContent='NÁHLED NENÍ DOSTUPNÝ'"><span>INTERAKTIVNÍ 3D</span><span class="photo-label">FOTOGRAFIE LOKALITY</span></div></a><div class="site-body"><h3><a href="/atlas/hradistatko.html">Hradišťátko</a></h3><p>Dolní Břežany · raný středověk</p><p class="site-credit">3D reliéf · měření · STL v ZIP</p><p class="site-credit">Foto: MartinVeselka · CC BY-SA 4.0</p><a class="openmodel" href="/atlas/hradistatko.html">Detail lokality a 3D model ↗</a><a href="/lokality/hradistatko_tisk.zip" download>Stáhnout model pro 3D tisk ↓</a></div></article>
+        <article class="site-card"><a class="site-link" href="/atlas/cesov.html"><div class="site-art"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/%C4%8Ce%C5%A1ovsk%C3%A9_valy_1.JPG/960px-%C4%8Ce%C5%A1ovsk%C3%A9_valy_1.JPG" alt="Průlom vnějším valem od západu" width="960" height="720" loading="lazy" decoding="async"><span>INTERAKTIVNÍ 3D</span><span class="photo-label">FOTOGRAFIE LOKALITY</span></div></a><div class="site-body"><h3><a href="/atlas/cesov.html">Češovské valy</a></h3><p>Jičínsko · raný středověk</p><p class="site-credit">Foto: Jindřich Běťák · CC BY-SA 3.0</p><a class="openmodel" href="/atlas/cesov.html">Detail lokality a 3D model ↗</a><a href="/lokality/cesovske_valy_tisk.stl" download>Stáhnout STL ↓</a></div></article>
+        <article class="site-card"><a class="site-link" href="/atlas/kal.html"><div class="site-art"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Valy_%28489_m%29_s_hradi%C5%A1t%C4%9Bm_pobl%C3%AD%C5%BE_Kalu_u_Pecky_-_pohled_od_SZ%2C_ze_svah%C5%AF_Krkono%C5%A1sk%C3%A9_vyhl%C3%ADdky_u_Horn%C3%ADho_Javo%C5%99%C3%AD_%282%29.jpg/960px-Valy_%28489_m%29_s_hradi%C5%A1t%C4%9Bm_pobl%C3%AD%C5%BE_Kalu_u_Pecky_-_pohled_od_SZ%2C_ze_svah%C5%AF_Krkono%C5%A1sk%C3%A9_vyhl%C3%ADdky_u_Horn%C3%ADho_Javo%C5%99%C3%AD_%282%29.jpg" alt="Vrch Valy s hradištěm Kal, pohled od severozápadu" width="960" height="720" loading="lazy" decoding="async" onerror="this.hidden=true;this.parentElement.classList.add('placeholder');this.parentElement.querySelector('.photo-label').textContent='NÁHLED NENÍ DOSTUPNÝ'"><span>INTERAKTIVNÍ 3D</span><span class="photo-label">FOTOGRAFIE LOKALITY</span></div></a><div class="site-body"><h3><a href="/atlas/kal.html">Hradiště Kal – Valy</a></h3><p>Pecka · doba bronzová a raný středověk</p><p class="site-credit">3D reliéf · měření · HD GLB</p><p class="site-credit">Foto: MartinVeselka · CC BY-SA 4.0</p><a class="openmodel" href="/atlas/kal.html">Detail lokality a 3D model ↗</a><a href="/kal_hd.zip" download>Stáhnout HD model (ZIP) ↓</a><a href="/Hradiste_Kal.html">Historická rekonstrukce ↗</a></div></article>
+      </div>
+      <details class="image-credits"><summary>Autoři fotografií, licence a zdroje <span aria-hidden="true">↗</span></summary>
+        <div class="credit-grid"><p><strong>Kal – Valy</strong> · Foto: <a href="https://commons.wikimedia.org/wiki/File:Valy_(489_m)_s_hradi%C5%A1t%C4%9Bm_pobl%C3%AD%C5%BE_Kalu_u_Pecky_-_pohled_od_SZ,_ze_svah%C5%AF_Krkono%C5%A1sk%C3%A9_vyhl%C3%ADdky_u_Horn%C3%ADho_Javo%C5%99%C3%AD_(2).jpg">MartinVeselka / Wikimedia Commons</a>, 15. 8. 2017 · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Náhled oříznut pomocí CSS.</p><p><strong>Češovské valy</strong> · Foto: <a href="https://commons.wikimedia.org/wiki/File:%C4%8Ce%C5%A1ovsk%C3%A9_valy_1.JPG">Jindřich Běťák, 13. 4. 2009</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Náhled oříznut pomocí CSS.</p><p><strong>Hradišťátko</strong> · Foto: <a href="https://commons.wikimedia.org/wiki/File:Doln%C3%AD_B%C5%99e%C5%BEany_-_Hra%C4%8Fi%C5%A1%C5%A5%C3%A1tko_(5).jpg">MartinVeselka / Wikimedia Commons</a>, 14. 2. 2018 · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Výřez náhledu pomocí CSS.</p><p><strong>Hradiště Ústí (Hradištěk)</strong> · Foto: M. Kalábek, 2015 · <a href="https://www.archeologickyatlas.cz/cs/lokace/usti_pr_hradiste_hradistek">Archeologický atlas ČR / AIS CR</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Letecký pohled od jihu; náhled oříznut pomocí CSS. Pouze nekomerční využití. <a href="https://www.archeologickyatlas.cz/cs/o-projektu">Licenční podmínky atlasu</a>.</p>
+          <p><strong>Divoká Šárka</strong> · <a href="https://commons.wikimedia.org/wiki/File:Sk%C3%A1ly_a_hradi%C5%A1t%C4%9B_v_Divok%C3%A9_%C5%A0%C3%A1rce.jpg" target="_blank" rel="noopener noreferrer">Eliška Jindříšková / Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. Výřez fotografie pro náhled pomocí CSS.</p>
+          <p><strong>Stará Kouřim</strong> · <a href="https://commons.wikimedia.org/wiki/File:Star%C3%A1_Kou%C5%99im,_Libu%C5%A1ino_jez%C3%ADrko.jpg" target="_blank" rel="noopener noreferrer">ŠJů / Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>. Výřez fotografie pro náhled pomocí CSS.</p>
+          <p><strong>Oppidum Závist</strong> · <a href="https://commons.wikimedia.org/wiki/File:Keltsk%C3%A9_oppidum_Z%C3%A1vist.jpg" target="_blank" rel="noopener noreferrer">Dolní Břežany / Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. Výřez fotografie pro náhled pomocí CSS.</p>
+          <p><strong>Levý Hradec</strong> · <a href="https://commons.wikimedia.org/wiki/File:Kostel_sv._Klimenta,_Lev%C3%BD_Hradec.jpg" target="_blank" rel="noopener noreferrer">Ondřej Žváček / Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. Výřez fotografie pro náhled pomocí CSS.</p>
+          <p><strong>Hradiště Věnec</strong> · <a href="https://commons.wikimedia.org/wiki/File:Hrad%C4%8Dany_-_pohled_na_vrch_V%C4%9Bnec_s_hal%C5%A1tatsk%C3%BDm_hradi%C5%A1t%C4%9Bm.JPG" target="_blank" rel="noopener noreferrer">Krabat77 / Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>. Pohled z Hradčan na vrch Věnec (27. 11. 2013), výřez fotografie pro náhled pomocí CSS.</p>
+          <p><strong>Mařín (osada)</strong> · <a href="https://commons.wikimedia.org/wiki/File:Ma%C5%99%C3%ADn_(02).jpg" target="_blank" rel="noopener noreferrer">Jiří Komárek / Wikimedia Commons – Mařín (02).jpg</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. Fotografie místní dřevěné zvonice (13. 10. 2019), nikoliv hradiště; obraz je v kartě oříznut pomocí CSS. Při nedostupnosti zdroje se zobrazí původní modelový reliéf. Samotný 3D export má dosud pracovní přiřazení k Mařínu.</p>
+        </div>
+      </details>
+    </section>
+    <section id="projekt" class="wrap"><div class="about">
+      <div><p class="eyebrow">O projektu</p><h2>Archeologie, kterou můžete prozkoumat.</h2><p>Mapová archeologie propojuje terénní modely, odborné podklady a srozumitelné články. Každá budoucí karta lokality by měla jasně oddělit naměřené údaje, interpretace a hypotetické rekonstrukce.</p><p>Modely pro 3D tisk jsou dostupné u Levého Hradce, Věnce, Ústí, Hradišťátka a Češova ve formátu STL přímo nebo v archivu ZIP. Další tiskové modely a případné formáty 3MF plánujeme postupně doplňovat.</p></div>
+      <div class="steps"><div class="step"><span class="number">1</span><span><strong>Prohlížení</strong><br>Otáčení, přibližování a práce s 3D modelem</span></div><div class="step"><span class="number">2</span><span><strong>Dokumentace</strong><br>Původ dat, literatura a odlišení hypotéz</span></div><div class="step"><span class="number">3</span><span><strong>3D tisk</strong><br>STL Levého Hradce, Věnce, Ústí, Hradišťátka a Češova ke stažení</span></div></div>
+    </div></section>
+  </main>
+  <footer><div class="wrap footer-main"><a class="footer-brand" href="#uvod"><img src="/assets/logo-lma.svg" width="64" height="64" alt=""><span><strong>MAPOVÁ ARCHEOLOGIE</strong><small>Digitální atlas českých hradišť</small></span></a><div class="footer-connect"><span>Sledujte nové lokality a badatelské příběhy.</span><a class="footer-facebook" href="https://www.facebook.com/mapovaarcheologie/" target="_blank" rel="noopener noreferrer"><span class="facebook-symbol" aria-hidden="true">f</span> Na Facebooku <span aria-hidden="true">↗</span></a></div></div><div class="wrap foot"><span>© 2026 Mapová archeologie · Veřejná pracovní verze</span><span>Bez registrace · Respektujeme původ archeologických dat</span></div></footer>
+  </body>
+</html>
