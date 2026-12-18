@@ -30,16 +30,16 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 </style>
 </head>
 <body>
-<header><a class="brand" href="/"><img src="/assets/logo-lma.svg" alt="">Mapová archeologie</a><small>Mapové studio · pracovní verze 1.1.0</small><a href="/">← Atlas hradišť</a></header>
+<header><a class="brand" href="/"><img src="/assets/logo-lma.svg" alt="">Mapová archeologie</a><small>Mapové studio · pracovní verze 1.1.1</small><a href="/">← Atlas hradišť</a></header>
 <main>
 <aside aria-label="Nástroje mapového studia">
 <h1>Mapové studio</h1><p class="muted">Mapové podklady, vlastní nálezy a archeologické vrstvy na jednom místě.</p>
 <section><h2>Mapový styl</h2>
 <div class="field"><label for="basemap">Podkladová mapa</label>
-<select id="basemap"><option value="osm">Základní mapa (OpenStreetMap)</option><option value="sat">Letecký podklad (Esri)</option><optgroup label="Česká republika"><option value="orto">Ortofoto ČÚZK</option><option value="dmr">DMR 5G – stínovaný reliéf ČÚZK</option><option value="military">II. vojenské mapování (1836–1852)</option><option value="historic">Historické ortofoto – 50. léta (test)</option></optgroup></select></div>
+<select id="basemap"><option value="osm">Základní mapa (OpenStreetMap)</option><option value="sat">Letecký podklad (Esri)</option><optgroup label="Česká republika"><option value="orto">Ortofoto ČÚZK</option><option value="dmr">DMR 5G – stínovaný reliéf ČÚZK</option><option value="military">II. vojenské mapování (1836–1852)</option></optgroup></select></div>
 <div class="field"><label for="baseOpacity">Viditelnost vybraného podkladu <output id="baseOpacityValue">100 %</output></label><input id="baseOpacity" type="range" min="0" max="100" value="100" disabled></div>
 <p class="muted" id="baseInfo">OpenStreetMap – základní orientační mapa.</p>
-<p class="muted" id="baseStatus" role="status" aria-live="polite"></p>
+<p class="muted" id="baseStatus" role="status" aria-live="polite"></p><p class="muted">Historické ortofoto 50. let: <a href="https://geoportalcr.cenia.cz/data-a-sluzby/22222222-2222-2222-2222-222222222222" target="_blank" rel="noopener noreferrer">prohlédnout zdroj na Geoportálu CENIA ↗</a>. Přímá vrstva v Mapovém studiu čeká na ověření převodu souřadnic.</p>
 <p class="muted">Snižte viditelnost vybraného podkladu pro porovnání s OpenStreetMap. Historické mapy mohou mít polohové odchylky.</p></section>
 <section><h2>Vrstvy</h2>
 <div class="layer"><input id="showGeo" type="checkbox" checked><label for="showGeo">Importované GeoJSON</label></div>
@@ -63,30 +63,27 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 "use strict";
 var $=function(id){return document.getElementById(id)}, status=$("status");
 function say(s){status.textContent=s}
-var styleKeys=["osm","sat","orto","dmr","military","historic"];
+var styleKeys=["osm","sat","orto","dmr","military"];
 var defaults={lat:49.82,lng:15.47,z:7,style:"osm",alpha:100};
 function parseHash(){try{var p=new URLSearchParams(location.hash.slice(1));var lat=Number(p.get("lat")),lng=Number(p.get("lng")),z=Number(p.get("z")),style=p.get("style");if(!p.has("lat")||!Number.isFinite(lat)||!Number.isFinite(lng)||!Number.isFinite(z)||Math.abs(lat)>90||Math.abs(lng)>180||z<2||z>19)return defaults;return{lat:lat,lng:lng,z:z,style:styleKeys.includes(style)?style:"osm",alpha:p.has("alpha")&&Number.isFinite(Number(p.get("alpha")))?Math.max(0,Math.min(100,Number(p.get("alpha")))):100}}catch(e){return defaults}}
 var initial=parseHash();
 var map=L.map("map",{zoomControl:true,preferCanvas:true}).setView([initial.lat,initial.lng],initial.z);
 L.control.scale({metric:true,imperial:false}).addTo(map);
 var czBounds=L.latLngBounds([48.49,11.9],[51.12,19.05]);
-var histAttr='Historická ortofotomapa © <a href="https://micka.cenia.cz/record/basic/50210752-9d9c-4f47-956b-1951c0a80137">CENIA 2010</a> a © GEODIS BRNO 2010, snímky VGHMÚř Dobruška, © MO ČR 2009';
 var cuzkAttr='© <a href="https://geoportal.cuzk.gov.cz/">ČÚZK</a>';
 var layers={
  osm:L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,zIndex:1,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}),
  sat:L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,zIndex:2,attribution:'Tiles &copy; Esri — Esri, Maxar, Earthstar Geographics, GIS User Community'}),
- orto:L.tileLayer("https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer/tile/{z}/{y}/{x}",{minNativeZoom:6,maxZoom:19,bounds:czBounds,noWrap:true,zIndex:2,attribution:cuzkAttr}),
+ orto:L.tileLayer.wms("https://ags.cuzk.gov.cz/arcgis1/services/ORTOFOTO/MapServer/WMSServer",{layers:"0",format:"image/png",transparent:true,version:"1.3.0",maxZoom:19,bounds:czBounds,noWrap:true,zIndex:2,attribution:cuzkAttr}),
  dmr:L.tileLayer.wms("https://ags.cuzk.gov.cz/arcgis2/services/dmr5g/ImageServer/WMSServer",{layers:"dmr5g:GrayscaleHillshade",format:"image/png",transparent:true,version:"1.3.0",maxZoom:19,bounds:czBounds,noWrap:true,zIndex:2,attribution:cuzkAttr}),
- military:L.tileLayer("https://www.chartae-antiquae.cz/TMS/Military2/{z}/{x}/{y}",{tms:true,maxNativeZoom:16,maxZoom:19,bounds:czBounds,noWrap:true,zIndex:2,attribution:'<a href="https://www.chartae-antiquae.cz/cs/maps/2military">Chartae Antiquae / VÚGTK</a> · II. vojenské mapování'}),
- historic:L.tileLayer.wms("https://gis.cenia.cz/mapcache/ortofotomapa_historicka/wms",{layers:"orto",version:"1.1.1",format:"image/png",transparent:true,tileSize:512,maxZoom:19,bounds:czBounds,noWrap:true,zIndex:2,attribution:histAttr})
+ military:L.tileLayer("https://www.chartae-antiquae.cz/TMS/Military2/{z}/{x}/{y}",{tms:false,maxNativeZoom:16,maxZoom:19,bounds:czBounds,noWrap:true,zIndex:2,attribution:'<a href="https://www.chartae-antiquae.cz/cs/maps/2military">Chartae Antiquae / VÚGTK</a> · II. vojenské mapování'})
 };
 var descriptions={
  osm:"OpenStreetMap – základní orientační mapa.",
  sat:"Esri – letecké a satelitní snímky z různých období.",
- orto:"ČÚZK – aktuální ortofoto České republiky.",
+ orto:"ČÚZK – aktuální ortofoto ČR (WMS). Pokud se snímky nenačtou, přibližte mapu uvnitř ČR nebo vyberte letecký podklad Esri.",
  dmr:"ČÚZK DMR 5G – stínovaný reliéf bez vegetace a budov. Pro detail valů a úvozů přibližte mapu. Nejde o surová výšková data.",
- military:"II. vojenské mapování, Čechy a Morava 1836–1852; měřítko 1 : 28 800. Historická georeference má omezenou přesnost.",
- historic:"CENIA – snímky převážně z let 1952–1954, místy jiných let. Testovací vrstva: dostupnost v EPSG:3857 není zaručena."
+ military:"II. vojenské mapování, Čechy a Morava 1836–1852; měřítko 1 : 28 800. Historická georeference má omezenou přesnost."
 };
 var current="osm",baseAlpha=initial.alpha;
 function baseMessage(message){$("baseStatus").textContent=message}
