@@ -34,7 +34,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .ui{position:fixed;z-index:5}
 #info{top:12px;left:12px;width:min(360px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;backdrop-filter:blur(6px)}
 #info h1{font:700 clamp(28px,4.4vw,38px)/1.05 Alegreya,serif;margin:0}
-#info .sub{color:var(--mut);margin:4px 0 0}
+#info .atlas-nav{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 7px;font-size:14px}#info .atlas-nav a{color:var(--acc);text-decoration:underline;text-underline-offset:3px}#info .sub{color:var(--mut);margin:4px 0 0}
 #info details{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
 #info summary{cursor:pointer;color:var(--acc);font-weight:500;min-height:32px;display:flex;align-items:center}
 #info ul{margin:6px 0 0;padding-left:18px;max-height:42vh;overflow:auto}
@@ -56,8 +56,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 @media(max-width:760px){#info{width:calc(100vw - 24px);padding:10px 12px}#info .sub{font-size:14px}#state{top:auto;bottom:76px;right:50%;transform:translateX(50%)}#hint{bottom:136px}#banner{top:auto;bottom:190px}}
 </style>
 <section id="info" class="ui">
+  <nav class="atlas-nav" aria-label="Mapová archeologie"><a href="/atlas/cesov.html">← Detail lokality</a><a href="/#lokality">Katalog</a><a href="/lokality/cesov.html">LiDAR</a></nav>
   <h1>Češovské valy</h1>
-  <p class="sub" id="sub">Útočiště kolem roku 805 · terén z DMR 5G</p>
+  <p class="sub" id="sub">Hypotetická podoba kolem roku 805 · DMR 5G</p>
   <details id="facts">
     <summary>Co o hradišti víme</summary>
     <ul>
@@ -217,7 +218,7 @@ const mat=(n,t,us=1,vs=1,spec=0)=>{const m=new BABYLON.StandardMaterial(n,scene)
 
 /* ---------- kvalita ---------- */
 let HQ=!matchMedia('(pointer:coarse)').matches;
-try{const q=localStorage.getItem('kalHQ');if(q!==null)HQ=q==='1'}catch(e){}
+try{const q=localStorage.getItem('cesovHQ');if(q!==null)HQ=q==='1'}catch(e){}
 /* ---------- materiál terénu: míchání textur podle splat mapy (plugin do StandardMaterial) ---------- */
 const T=(f,u=1)=>{const t=new BABYLON.Texture((window.KAL_TEX&&KAL_TEX[f])||f,scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);t.anisotropicFilteringLevel=8;return t};
 const TX={grass:T('tex/grass.jpg'),litter:T('tex/litter.jpg'),earth:T('tex/earth.jpg'),rock:T('tex/rock.jpg')};
@@ -540,7 +541,7 @@ const pipe=new BABYLON.DefaultRenderingPipeline('pp',true,scene,[arc,walk]);
 pipe.fxaaEnabled=true;pipe.imageProcessingEnabled=true;const ip=pipe.imageProcessing;ip.toneMappingEnabled=true;ip.toneMappingType=BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;ip.exposure=1.35;ip.contrast=1.1;
 ip.vignetteEnabled=true;ip.vignetteWeight=1.4;ip.vignetteColor=new BABYLON.Color4(0,0,0,0);
 pipe.bloomEnabled=true;pipe.bloomThreshold=.9;pipe.bloomWeight=.22;pipe.bloomKernel=48;pipe.sharpenEnabled=true;pipe.sharpen.edgeAmount=.22;
-function setQuality(on){HQ=on;try{localStorage.setItem('kalHQ',on?'1':'0')}catch(e){}
+function setQuality(on){HQ=on;try{localStorage.setItem('cesovHQ',on?'1':'0')}catch(e){}
   treeShadows(on);
   engine.setHardwareScalingLevel(1/Math.min(window.devicePixelRatio||1,on?1.5:1));lastG=null;
   const b=document.querySelector('#qbt');if(b){b.textContent=on?'Kvalita: vysoká':'Kvalita: nízká';b.setAttribute('aria-pressed',on)}}
@@ -618,7 +619,7 @@ function setState(st){if(st!=='now'&&typeof TR!=='undefined'&&TR.on)TR.set(false
   calm.forEach(p=>{if(st==='790')p.start();else{p.stop();p.reset()}});
   warFx.forEach(p=>{if(st==='war')p.start();else{p.stop();p.reset()}});
   $('#banner').style.display=st==='war'?'block':'none';
-  $('#sub').textContent=st==='now'?`Dnešní stav · DMR 5G, nejvýše ${alt(KH)} m n. m.`:`Útočiště kolem roku 805 · terén z DMR 5G`;
+  $('#sub').textContent=st==='now'?`Dnešní stav · DMR 5G, nejvýše ${alt(KH)} m n. m.`:`Hypotetická podoba kolem roku 805 · DMR 5G`;
   if(st==='war'&&tod<17)$('#time').value=18.4;if(st!=='war'&&tod>18)$('#time').value=15.5;
   setTime(+$('#time').value);
 }
