@@ -1,0 +1,18 @@
+Češovské valy – 3D rekonstrukce (offline verze)
+
+Spuštění: dvojklik na Cesovske_valy.html (Chrome, Edge nebo Firefox). Nepotřebuje internet ani server.
+
+Ovládání
+- Letecký pohled: tažení myší = otáčení, kolečko = přiblížení, pravé tlačítko = posun
+- Procházka: W A S D nebo šipky, Shift = běh, tažení myší = rozhlížení
+- Kliknutím na popisek se přeneseš na místo
+- Tlačítko Řez valem: ilustrační sonda přes nejmohutnější val (konstrukce podle popisu)
+- Vpravo nahoře: Kolem 805 / Dnes, dole denní doba, Kvalita (nízká pro slabší počítače)
+
+Data
+- Terén: DMR 5G ČÚZK, výřez 1,6 × 1,6 km (S-JTSK, EPSG:5514) z nástroje lidar3d, převzorkováno na 1,25 m.
+- Hřebeny valů, brány a toky spočítané z dat; předhradí a západní úsek vymezené ručně.
+- Doplněno pro souvislý obvod: zaoraný úsek vnější linie na SV (~280 m), průkopy cest,
+  mezera na západním cípu; východní klešťovitá brána a předpokládaný pramen. Průběh je odhad.
+- Palisáda, věže, chýše, ohrady a dobytek jsou ilustrace (útočiště kolem roku 805).
+- Engine Babylon.js 7.54.3 (Apache 2.0) ve složce lib.
