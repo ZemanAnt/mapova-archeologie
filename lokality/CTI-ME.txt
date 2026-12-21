@@ -1,0 +1,39 @@
+KAPLE ANDĚLŮ STRÁŽNÝCH, ZLATÁ KORUNA – 3D MODEL, VERZE 20
+
+index.html             otevřete dvojklikem, funguje bez internetu i bez instalace
+kaple_dnes.glb         dnešní stav (metry, osa Y nahoru)
+kaple_kolem_1300.glb   hypotetická podoba kolem roku 1300
+model.js, render.js    geometrie a vykreslování; skladba etap je v objektu ETAPY
+areal.js               okolní klášter (kostel a konvent podle plánu a řezu Mareš–Sedláček 1918, ostatní obrysy OpenStreetMap, vzhled podle fotografií)
+chuze.js               překážky, podlahy a schodiště pro chůzi
+obrazy.js              vyrovnané výřezy fotografií použité jako textury
+
+CHŮZE
+Tlačítko „Projít se“ v obraze. Mobil: kruhem vlevo jdete, tažením se rozhlížíte. Počítač: WASD nebo šipky, Shift zrychlí, Esc končí.
+U věžičky (v podobě 1300 u šneku v lodi) se ukáže tlačítko do patra. Etapy lze přepínat i za chůze.
+
+VNITŘEK PODLE ETAP
+1300   doplněné konzoly podle dvou dochovaných, vnitřní šnek, presbytář
+1611   kruchta s varhanami, mariánská kaple (půdorys podle Matzova plánu 1805), nika po šneku
+1773   Prokyšovy malby v dopočítaných barvách, kruhová okna
+1850   vložená klenba, příčky a byty, zazděný oblouk, okna podle fotografie z roku 1910
+dnes   skutečné malby klenby a oblouku, Němčická archa, pět desek s apoštoly, useknuté přípory, nika se stupni
+
+ODHADY: výšky, okna a podrobnosti okolních budov, rozmístění stromů a Vltavy, vzhled kruchty a varhan, výška a klenba mariánské kaple, členění bytů, jihozápadní klenební pole (není na fotografiích),
+barvy roku 1773, gotická okna a výška presbytáře. Nejde o geodetické zaměření.
+
+ZDROJE: Mareš a Sedláček, Soupis památek okresu krumlovského 1918 (plán, řez, růžice); rekonstrukce quin.cz (okolí 1300); medievalheritage.eu (vývoj kláštera, zaniklé stavby); Přibyl 2013 (data zániku); Grueber 1874 (kontrola rozměrů kostela); Braniš 1907 a 1910; Matzův plán 1805; Památkový katalog NPÚ; půdorys Trpkošová (CC BY-SA 3.0).
+Textury upravené z fotografií Palickap a Wolfgang Sauber, Wikimedia Commons, CC BY-SA 4.0; stejná licence platí pro obrazy.js
+a pro textury v souborech GLB. Orientace: © přispěvatelé OpenStreetMap. three.js r147, licence MIT.
+
+VERZE 20: tlačítko „Jen kaple“ na hlavní liště skryje celé okolí; v etapě 1773 barokní vížka nad křížením kostela podle veduty T. Schueggera; zdroje doplněny o článek J. Hansové (Matzův plán 1787, indikační skica 1828).
+
+VERZE 20: kostel sv. Markéty (342 m JZ od kaple, půdorys OSM) – etapy 1300–1850 jako kostel, od 1611 s vížkou, dnes obytný dům čp. 37 se sousedním domem; scéna v tomto směru rozšířena; nový pohled „Kostel sv. Markéty“.
+
+VERZE 20: podle fotografií dnešního stavu – nízká plechová stříška schodišťové věžičky skrytá za římsou, obdélníkové okénko ve štítu, pultový vikýř místo střešního okna, řada tří laviček u jihovýchodní strany.
+
+VERZE 20: skutečný terén z DMR 5G (0,5 m) a ortofoto ČÚZK ve výřezu 700 × 700 m (teren.js, teren_data.js); klášterní terasa, svahy k Vltavě a obec ve správných výškách; Vltava a mlýnský náhon jako lesklá hladina; 3D les rozmístěn podle ortofota (asi 3 400 stromů); stavby areálu posazeny na terén (kostel sv. Markéty o 15 m výš než kaple); kaple a její okolí zůstávají v nulové výšce.
+
+VERZE 20: oprava prohnutých budov – areál sleduje silně vyhlazený terén (budovy zůstávají rovné), skutečné svahy jen mimo areál; ortofoto v jemnějším rozlišení (3072 px).
+
+VERZE 20: podle fotografií – kuželová šindelová stříška schodišťové věžičky vrácena (fotografie od západu ji ukazuje), dřevěné prkenné dveře hlavního portálu se třemi svlaky a klikou místo kovové mříže, druhý vikýř na severozápadní straně střechy u západního štítu.
