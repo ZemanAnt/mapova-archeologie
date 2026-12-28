@@ -35,3 +35,7 @@ Zdrojové exporty uvádějí „LiDAR © ČÚZK“. Odborná metadata a licenčn
 - Build output directory: kořen repozitáře
 
 Každý commit na `main` spustí nové nasazení v Cloudflare Pages, pokud je GitHub propojen s projektem.
+
+## Osek/Sekeřice
+
+Dodaný export `hradiste_osek_sekerice_3d.html` (12 343 854 B, SHA-256 `af959270a3270ca10c3e8269f066b41ab6e214037ce23c956c9fd9bca02983b8`) je uložen v 21 částech, které prohlížeč spojuje jako binární data a kontroluje SHA-256. Karta: [Osek/Sekeřice](atlas/osek-sekerice.html), model: [3D](lokality/osek-sekerice.html), studio: [poloha](studio/?site=osek-sekerice). Samostatná deflate data mřížky (2 části, SHA-256 `eb090d785034281deb790bbdce8a6fa0dd2798a8a20172b5da15e9c53df50126`) jsou beze změny extrahována z metadat exportu; 900 × 900 buněk S-JTSK, výškový systém a případná výplň NoData neověřeny. Náhled je stínovaný reliéf, nikoli fotografie. 
