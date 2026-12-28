@@ -1,0 +1,397 @@
+Balíček: tento ZIP obsahuje jen soubory potřebné ke spuštění modelu (otevřete index.html). Rendery, exporty .glb pro Blender, kontrolní plán a skripty jsou zvlášť v Rotunda_sv_Jana_3D_doplnky.zip.
+
+Rotunda sv. Jana Evangelisty, Vyšehrad - hypotetická 3D rekonstrukce
+
+index.html          prohlížeč, otevřete dvojklikem (funguje i bez internetu)
+rotunda_cela.glb    celý model pro Blender, Babylon.js, three.js
+rotunda_rez.glb     model rozříznutý podélnou osou východ-západ
+generuj_model.py    skript s mírami (pip install trimesh manifold3d scipy)
+teren.js            skutečný terén, budovy, stromy a ortofoto okolí plochy K1
+teren.py            postup zpracování terénu (vstupní snímky z ČÚZK nejsou přiloženy)
+
+Okolí: DMR 5G, DMP 1G a ortofoto (c) ČÚZK, CC BY 4.0, upraveno.
+GLB obsahují jen základní stavbu rotundy, bez okolí a bez detailů (šindele, krov, dveře, interiér).
+
+plan.py, plan.json  převod archeologického plánu akropole do souřadnic modelu
+Půdorys: P. Uličný, Staletá Praha 33, 2017, obr. 10, podle L. Varadzina 2015. Poloha rotundy: rekonstrukce L. Varadzina (B. Nechvátal, Archaeologia historica 45, 2020, obr. 1), převod v kontrola.py, přesnost asi 10 m.
+
+Jednotky: metry. V GLB je Y nahoru, +X východ (apsida), -Z sever. Podlaha lodi je ve výšce 0, terén -0,15 m.
+GLB obsahují jednoduché barvy bez textur, textury vytváří index.html.
+
+Rotunda nebyla nalezena. Doložen je jen kruhový tvar a poloha v královském dvoře,
+ostatní je odhad podle rotund na Budči, ve Znojmě a sv. Martina na Vyšehradě.
+
+INTERIÉR: z této rotundy se uvnitř nic nenašlo. Podoba je složená z analogií:
+ - rotunda na Budči: maltová podlaha, zděné příložky u oblouku (Šolle 1982)
+ - sv. Vavřinec na Vyšehradě a sv. Václav na Malé Straně: reliéfní dlažba vyšehradského typu
+ - rotunda ve Znojmě: rozvržení maleb; hypotéza L. Jana (2025) o cyklu panovníků právě v této rotundě
+Motivy dlaždic jsou vlastní překreslení.
+
+MALBY (malby.js): skutečné malby z rotundy sv. Kateřiny ve Znojmě (12. století), narovnané a obarvené.
+ - předloha: pět fotografií z doby kolem roku 1900, Moravská galerie v Brně, Wikimedia Commons, volné dílo
+   (soubory "Rotunda sv. Kateřiny - stará fotografie fresky 01" až "05")
+ - barvy jsou domyšlené podle dochovaných pigmentů, část scén je vynechaná, rozložení přizpůsobené oknům
+ - apoštolové v apsidě a úponky v oblouku jsou vlastní kresba
+ - postup: malby_skripty (vstupní fotografie nejsou přiloženy)
+ - dlažba: I. Boháčová, Staletá Praha 29, 2013 (motivy podle nálezů ze sv. Vavřince, skladba podle schématu repliky)
+
+ROK 990 (doplněno): prameny
+ - hradba a brány: F. Kašička, B. Nechvátal, Vyšehradské brány, Staletá Praha 8, 1977 (text s. 235, kresba brány 2, plán I na s. 236)
+ - průzkum opevnění: B. Nechvátal, K středověkému opevnění Vyšehradu (digilib.phil.muni.cz, 128192)
+ - akropole: B. Nechvátal, Knížecí a královská akropole na Vyšehradě (digilib.phil.muni.cz, 128312); plán L. Varadzina
+ - kostel: L. Varadzin, půdorys podle vysehradskej.cz (předrománská stavba)
+ - rozměry hradby (5 m šířka, 4 m výška) jsou podle Pražského hradu, ne z Vyšehradu
+ - vnější obvod vlícován z plánku 1977, odchylka 4 až 9 m; sruby v předhradí jsou ilustrace
+ - DOPLNĚNO: akropole upravena podle hmotové rekonstrukce L. Varadzina (val po celém obvodu, nízká brána, sídlo, domy, ploty,
+   hroby, udusaná plocha, čtyři pilíře kostela). Vlícování na korunu hradby, odchylka bodů do 4 m. Rotunda z něj vychází
+   asi 5 m od použité polohy. Palisáda, materiály, střechy a most jsou domyšlené.
+ - DÍLNA: poloha podle L. Varadzina (rozhovor na vysehradskej.cz: akropole, před ústím románského mostu) a AV ČR (výzkum 2019
+   v parku u Myslbekovy sochy, dva metry pod zemí, asi 950-1050), přesnost asi 15 m. Půdorys publikovaný nemáme, podoba je
+   domyšlená podle dílny ve Fröjelu (Gotland, 4 x 5,5 m) a nálezů z Malé Strany (Archeologické rozhledy).
+ - ÚPRAVY ROKU 990:
+   rotunda: zdivo z plochých lámaných kamenů opuky na maltu podle rotundy na Budči (M. Šolle, Archaeologia historica 7, 1982),
+   okna 0,17 x 0,58 m jsou odhad; kostel: jen základy ve výkopech v úrovni země, datace 950-1050, roku 990 nemusel být začatý;
+   hradba: plenta z nepravidelných plochých kamenů, trámy roštu v řadách (zda konce vyčnívaly, není jisté);
+   příkop na východě posunut asi o 3 m blíž k hradbě (víc by podebral její líc), most zkrácen na 15 m;
+   hráz dnešního přístavu odstraněna ze středověkého terénu; předpolí bez stromů; krajina s Vltavou na obzoru je zjednodušená, lesy a pole domyšlené.
+   Mincovna je doložená jen mincemi, stavba se nenašla, proto v modelu není.
+
+ROKY 1258, 1264, 1380 A DNES (opravy):
+ - krajina: skutečný terén v okruhu 4,4 km (ČÚZK DMR 5G, okoli.py), bez úprav na středověký stav mimo okolí hradu; lesy, pole
+   a vzdálené domy (Nové Město 1380, dnešní zástavba) jsou schematické
+ - rotunda sv. Martina doplněna (stojí dodnes), poloha podle ortofota, rozměry přibližné
+ - kapitulní chrám: požár 1249 a dlouhá oprava, proto lešení v letech 1258 a 1264; stav opravy neznáme
+ - 1380: opevnění Vyšehradu z let 1348-1350, brány Špička a Jeruzalémská, napojení na hradby Nového Města; průběh překreslen
+   z pracovní rekonstrukce B. Nechvátala a F. Kašičky (Vyšehrad - historické podoby, 2000; časopis Stavebnictví 11-12/2009),
+   přesnost asi 10 m, výšky a střechy odhad
+ - 1380: východní brána akropole podle plánu P. Uličného (2017), starší rekonstrukce ji klade naproti sv. Vavřinci
+ - opraveny: most do zdi, chybějící střecha severní lodi baziliky, dveře paláců nad skálou, měřítko šindelů, schody v koruně hradeb
+
+BAZILIKA SV. VAVŘINCE (vavrinec.js, vavrinec.glb, skript vavrinec.py):
+ - pramen: B. Nechvátal, K poznání raněstředověké baziliky sv. Vavřince na Vyšehradě, Archaeologia historica 32, 2007, s. 405-429
+ - DOLOŽENO: půdorys podle kót plánu z roku 1903 (loď 5,20 x 9,94 m, jižní boční loď 2,40 m, severní 2,10 m, křížení a kněžiště,
+   hlavní apsida o poloměru 1,78 m, zdi 0,85-0,96 m), tři pilíře na každé straně, lisény 31 cm, kvádříkové zdivo bez omítky,
+   klenby všude kromě hlavní lodi, kněžiště bez vyvýšení a krypty, stavba pravděpodobně bez věží, reliéfní dlažba
+ - ODEČTENO z řezu domu čp. 14 (obr. 10): klenba přízemí severního ramene asi 2,9 m, patro od 3,35 m, vrchol horní klenby 7,5 m,
+   severní apsida do výšky asi 5,7 m
+ - ODHAD: výška hlavní lodi 9 m, střechy, jižní rameno v jedné výšce, portál, okna v apsidách a štítu, tvar okna tribuny, vybavení,
+   rozsah dlažby
+ - 1380: dům severně od baziliky je děkanství doložené od roku 1326, podoba je odhad
+
+
+POHŘEBIŠTĚ (tlačítko Pohřebiště, funguje ve všech obdobích; červená = v daném roce užívané, šedá = už opuštěné):
+ - akropole kolem 990: hroby podle hmotové rekonstrukce L. Varadzina, konec pohřbívání neznáme
+ - kapitulní chrám sv. Petra a Pavla: od konce 11. století, navazuje dnešní Vyšehradský hřbitov (obvod a arkády podle ortofota)
+ - sv. Vavřinec: poslední třetina 11. století až 1420, na jihu, východě a západě, na severu žádné hroby; stéla z červeného pískovce za apsidou
+   (B. Nechvátal, AH 32, 2007)
+ - sv. Martin: menší hřbitov 12. a 13. století (F. Kašička, B. Nechvátal, Staletá Praha 10, 1980)
+ - Stětí sv. Jana Křtitele: kostel ze 14. století, dvoulodí s krátkým polygonálním závěrem v linii hradby (tamtéž); poloha z plánu, míry odhad
+ - hranice ploch, počty a vzhled hrobů jsou odhad
+
+ROTUNDA SV. MARTINA (tlačítko Sv. Martin)
+Pohledy Zvenku, Od apsidy, Řez, Uvnitř, Kupole. V letech 1258–1380 je rotunda ve středověké podobě se západním vchodem, v období Dnes v podobě po opravě A. Bauma z let 1878–1880 (jižní portál, obloučkový vlys, sokl, dělová koule z roku 1757). Stromy kolem rotundy se v tomto režimu skryjí.
+Doloženo: vnitřní průměr 6,5 m, zdi 95 cm, apsida hluboká 2,2 m (parabolická podkova), ústupek u apsidy, podlaha apsidy o 2 stupně výš, kupole bez otvoru do lucerny, lucerna se 4 okny, lisény na apsidě.
+Odhad: výšky odečtené z fotografie (asi ±30 cm), středověká okna, portál, šindel a oltář.
+Geometrii vytváří martin.py → martin.js.
+
+KAPITULNÍ BAZILIKA SV. PETRA A PAVLA (tlačítko Kapitulní chrám, roky 1258 a 1264)
+Pohledy Zvenku, Od mostu, Řez, Loď, Chór, Krypta, Předdvoří. V roce 1380 už stála gotická přestavba, proto se románská bazilika ukazuje jen v letech 1258 a 1264.
+Doloženo (B. Nechvátal, výzkum 1968–1991): trojlodní dvouchórová bazilika asi 53 × 17 m, na východě tři půlkruhové apsidy, na západě apsida hlavní lodi; dvě věže-zvonice („intercampanilia“, 1349) s královskými hroby; úprava Soběslava I. 1129: malby, koruna-lustr, podlaha z hlazených kamenů, portikus, nový strop a střecha.
+Odhad: výšky, okna, pilíře, umístění věží a krypty, tvar portiku, motivy maleb, oltáře a polohy náhrobků.
+Geometrii vytváří kap.py → kapitula.js.
+
+ROMÁNSKÝ MOST (tlačítko Kapitulní chrám → Most; roky 1258–1380)
+Doloženo (encyklopedie Prahy 2, B. Nechvátal): délka asi 23 m, šířka 5,30 m, jeden oblouk s mírně stlačenou klenbou 2,80 m na patkách 0,7–1 m, boky zakryté náspem, podlaha o 20 cm níž než v bazilice, přizděn k jižní lodi; nesl krytou chodbu. Odhad: výška a střecha chodby, okénka, jižní vchod. Zbytky pod Štulcovou ulicí v dnešním stavu modelované nejsou.
+
+LIBUŠINA LÁZEŇ (tlačítko Libušina lázeň; období Dnes)
+Doloženo (F. Kašička a B. Nechvátal, 1994): nepravidelně pětiboký objekt nad průrvou skály, čelní zeď asi 10 m, okosené jižní nároží asi 5 m, pod čelem základový oblouk o rozpětí 3,20 m a šíři 1,60 m, lomová opuka a břidlice, zdi bez omítky, stopy po patře nezřetelné. Podle autorů nedokončená předhusitská stavba, proto ve středověkých obdobích chybí. Poloha podle GPS a leteckého měření ČÚZK. Odhad: výšky trosek, okénka, vstup.
+Geometrii obou staveb vytváří kap.py (součást kapitula.js).
+
+POSUVNÍK ROK (990, 1080, 1258, 1264, 1380, 1420, Dnes)
+Nahradil tlačítka období. Model má sedm stavů, ne plynulý vývoj; při přepnutí se starý a nový obraz prolnou.
+
+KOLEM ROKU 1080 (Vratislav II.)
+Kapitulní bazilika (založena kolem 1070) bez Soběslavova předdvoří, maleb a koruny (1129), bazilika sv. Vavřince, rotunda sv. Martina, románský palác a most. Opevnění akropole valem jako v roce 990; dílna a nejstarší sídlo jsou skryté.
+
+ROK 1420 (po dobytí husity)
+2. listopadu 1420 odešla posádka a hrad začaly bořit davy z Prahy (F. Kašička a B. Nechvátal). Rozsah pobourání je odhad: kapitulní chrám, sv. Vavřinec, děkanství, paláce kromě Starého purkrabství a krytá chodba mostu jsou v rozvalinách; hradby, brány a sv. Martin stojí; Libušina lázeň rozestavěná.
+
+KRAJINA KOLEM ROKU 1380
+Vinice: kapitulní nad Podolím k Táborské bráně, děkanské na severovýchodním svahu k městské zdi (F. Kašička a B. Nechvátal); hranice a řady odhad. Kamenný vodovod z pramene Jezerka (doložen 1361) a od sv. Pankráce; trasa, šachty a kašna v královském dvoře odhad. Podhradí: Podskalí, Podvyšehradí se špitálem a kostelem Pokory Panny Marie, ves Psáry u Botiče; domy schematické.
+
+JISTOTA PRO VŠECHNY STAVBY
+Zeleně stojí nebo vykopáno, oranžově doložený půdorys či průběh s odhadnutou podobou, červeně domyšlené.
+
+KAPITULNÍ CHRÁM, PALÁCE A BRÁNY KOLEM ROKU 1380
+Chrám: roku 1369 dal Karel IV. starý kostel zbořit a začala stavba nového trojlodí s řadou kaplí; rozestavěný chrám dosahoval délky 110 m; na východě dlouhý chór starší gotické fáze, mezi nimi zbytek románské baziliky (F. Kašička a B. Nechvátal). Trojlodí v modelu rozestavěné, bez kleneb a střechy, s lešením a jeřábem; výšky, okna, kružby a opěráky odhad. Geometrii vytváří got.py (gotika.js), zbytek baziliky kap.py.
+Paláce: podle Sadelera (1606) převážně jednopatrové budovy s obloukovými arkádami a samostatná budova se třemi souběžnými sedlovými střechami a kruhovými otvory ve štítech; přiřazení k palácům odhad.
+Brány: Špička průjezdní brána mezi dvěma bloky s dřevěným ochozem a arkýřovými věžičkami (Wiehl 1903), Jeruzalémská brána průjezdní věž s vyšší střechou.
+
+BAROKNÍ PEVNOST KOLEM ROKU 1700 (posuvník Rok, poloha 1700)
+Přestavba na pevnost 1654–1678 podle projektu J. Priamiho (1653). Průběh hradeb z OpenStreetMap (© přispěvatelé OSM, ODbL; osm_hradby.py, převod do souřadnic modelu hradby_model.json), terén = dnešní DMR 5G. Výška a líc zdí se v prohlížeči odvozují ze zlomů terénu; předprseň, římsa a strážní budky zjednodušené; spojení severovýchodní hradby s pevností odhad.
+Brány: Táborská (vnější), torzo Špičky, Leopoldova (C. Lurago 1676–1678, průčelí zjednodušené). Cihelná brána (1841) chybí záměrně.
+Zbrojnice na severní straně (vyhořela 1927): poloha a rozměry odhad. Kapitulní kostel před barokní přestavbou 1723–1729 jako síňové trojlodí s dlouhým chórem: podoba odhad. Svahy bez stromů jako předpolí.
+
+PALÁCE AKROPOLE A PŘÍKOP PODLE B. NECHVÁTALA (Archaeologia historica 38, 2013, s. 139–156)
+Polohy paláců z pracovní rekonstrukce F. Kašičky (obr. 2), rozměry z textu: 1. palác (Staré purkrabství) 32,8 × 9,8 m; 2. palác (gotický kasemat) 38 × 6 m + nižší budova na jihu; 3. palác 27 × 9,4 m s věžičkou 4,6 × 3,5 m a zbytkem hradby; 4. palác u Černé studny 22 × 9,5 m s jižní zdí prodlouženou o 9,25 m. Skript uprav11.py.
+Příkop akropole: na východě hloubka 4,2 m, k západu mělčí (u mostu asi 2,6 m, dál 1,3 m) – odhad podle popisu „odvodňovací strouhy“.
+Rok 1700: zbrojnice přesunuta do severní části akropole nad 4. palác; doplněno Staré purkrabství a budova Galerie.
+
+REVIZE GRAFIKY (prosinec 2026)
+Prošla všechna období (990–Dnes), interiér, řez a půdorys. Opraveno: románská kapitulní bazilika neměla střechu hlavní lodi (chyba v kap.py – ořez pultových střech bočních lodí odřízl i sedlovou střechu); řeka přepalovala do bílé při nízkém pohledu; v roce 1700 tmavší tráva na hradbách a příliš oranžové střechy; vinice 1380 tlumenější. Dnešní bazilika sv. Petra a Pavla je podrobnější (uprav12.py), stále zjednodušená.
+
+SVĚTLO A STÍNY (uprav13.py)
+Stíny od slunce se v režimech Celek, Okolí, Řez a Procházka posouvají s pohledem a jejich rozsah roste se vzdáleností kamery (dřív jen asi 34 m kolem rotundy); na počítači mapa stínů 4096 px. Po každé změně období se shora vykreslí výšky všech staveb a stromů a z nich se spočítá ztmavení terénu v jejich blízkosti a v terénních prohlubních (AO, 512 × 512 na 600 × 600 m). Svislé plochy staveb tmavnou u paty podle výšky nad terénem. Měkčí světlo z oblohy (tmavší odraz od země, tmavší podhledy), opar od 240 m.
+
+OPTIMALIZACE A POVRCHY (uprav14.py, uprav15.py, opt_geo.py)
+Data geometrie (geometrie, vavrinec, martin, kapitula, gotika) jsou zmenšená skriptem opt_geo.py: polohy jako 16bitová celá čísla po objektech (chyba pod 2 mm) a sloučené shodné vrcholy s indexem. Webové soubory celkem 11,5 MB místo 20 MB. Po přegenerování geometrie (např. kap.py) je potřeba znovu spustit: python3 opt_geo.py web/kapitula.js.
+Malby (malby.js) se načítají až po prvním zobrazení modelu. Při načítání se ukazuje průběh v procentech.
+Drobné díly staveb se při startu slučují podle materiálu a místa (funkce slouc): v roce 1380 asi 340 volání kreslení místo 1 340, sestavení modelu o třetinu rychlejší. Réva, kolíky vinic a kmeny stromů mají jednodušší tvar (rok 1380 o 30 % méně trojúhelníků). Tráva kolem rotundy testuje kolize přes mřížku.
+Povrchy: střechy barokních staveb a dnešní rotundy sv. Martina pálené tašky bobrovky, omítky se skvrnami, stékáním a opadanými místy, okna s kamenným ostěním, sklem, křížem a parapetem.
+
+KRAJINA MEZI STAVBAMI (uprav16.py)
+Suť a skalky na strmých svazích (skála nad Vltavou, strže) ve všech historických obdobích; keře podél vnějšího valu (990–1264), podél hradeb (1380, 1420) a na hranách svahů; vysoká tráva a kopřivy u paty valu a hradeb; ovocné stromy za částí domů podhradí v roce 1380; pole v úzkých lánech za valem na plošinách na východě (990–1264). Rozmístění je domyšlené, ne podle pramenů; v roce 1700 zůstává předpolí pevnosti volné. Ztmavení terénu už nepočítá se stromy, které jsou v daném období skryté.
+
+== Život a obzor (uprav17.py) ==
+- Kouř z komínů chýší, dílny 990, domů podhradí a paláců (částicový shader).
+- Lidé, dobytek a ovce, vozy s volem; vory a lodě na Vltavě. Počty a rozmístění jsou domyšlené.
+- Obzor podle období: Pražský hrad (990 dřevěný hrad s rotundou sv. Víta, románská bazilika, gotický chór, 1700 velká věž, dnes dostavěná katedrála), Týn (od 1700), Staré Město, Malá Strana, Juditin most (1258/1264) a Karlův most (od 1380).
+- Siluety na obzoru jsou zjednodušené hmoty, poloha podle souřadnic S-JTSK.
+- Režim Jistota život a obzor nehodnotí.
+
+== Hradiště a okolí kolem roku 990 (uprav18.py) ==
+- Předhradí: 30 dvorců (srub nebo zahloubená chýše, sýpka na kůlech, hliněná pec, pletený plot) a kovářská dílna. Osídlení v 10. století je doložené sídlištní vrstvou se struskou a licími pánvičkami, domy samy jsou domyšlené.
+- Cesty: hlavní od východní brány k akropoli, od severní brány k jihu (podle B. Nechvátala), ven k Botiči a k Pražskému hradu a k jihu přes Pankráckou plošinu. Přesný průběh je odhad.
+- Mincovna na akropoli: doložená mincemi Boleslava II., budova neznámá, srub s pecí je zástupný.
+- Botič s brodem a lávkou (ve všech obdobích s historickým terénem), koryto vedené nejnižšími místy dnešního terénu.
+- Řemeslný areál u Botiče (železo z bahenních rud, stříbro, 10.–12. století): pícky, přístřešky, milíře, haldy strusky a rudy, rozmístění domyšlené.
+- Podvyšehradí: 16 dvorců u cesty k Pražskému hradu (osídleno od 10. století, domy domyšlené).
+- Přístaviště s monoxyly u ústí Botiče: domyšlené.
+- Podskalí a Psáry jsou doložené až z 12. století, v roce 990 chybějí.
+
+== Vyšehrad a okolí kolem roku 1080 (uprav19.py) ==
+- Podle rekonstrukce B. Nechvátala (konec 11. a 12. století) doplněn kostel sv. Klimenta (zástupný, západně od kapitulního kostela, poloha neznámá) a kapitulní dům (poloha domyšlená), k nim šest kurií kanovníků (domyšlené).
+- Cesty: hlavní od rotundy sv. Martina ke kapitulnímu kostelu, od severní brány k sv. Vavřinci, ke mostu, na jih přes Pankráckou plošinu, k Pražskému hradu a k brodům přes Vltavu, odbočka k rotundě sv. Longina (datace nejistá, přelom 11. a 12. století).
+- Předhradí: 44 domyšlených dvorců a kovářská dílna; ilustrační sruby z roku 990 jsou v roce 1080 skryté.
+- Mincovna na akropoli (ražby Vratislava II., budova neznámá).
+- Okolí: větší řemeslný areál u Botiče, 26 dvorců Podvyšehradí, přístaviště, brod a lávka.
+- Zděná románská hradba je předpokládaná, ale nedoložená, model ukazuje val. Rotunda sv. Pankráce v Krušině (12. stol.), Podskalí a Psáry chybějí.
+- Jistota: domyšlená zástavba roku 1080 červeně, ostatní stavby roku 1080 oranžově.
+- uprav18.py nyní zpřístupňuje své pomocné funkce (N990.h), uprav19.py je používá.
+
+== Vyšehrad a okolí kolem roku 1258 a 1264 (uprav20.py) ==
+- Kapitulní Vyšehrad (panovníci odešli 1140): sv. Kliment (zástupný), kapitulní dům a 8 kurií kanovníků jako v roce 1080, 34 domyšlených dvorců v předhradí, kovárna.
+- Podskalí podél pobřežní cesty (kostel sv. Kosmy a Damiána zmíněn 1178, osada 1198, mýto z vorů pro kapitulu): 24 domyšlených dvorců, mýtnice a sklady dřeva domyšlené; kostel kreslen u dnešních Emauz, poloha nejistá.
+- Psáry jižně od Botiče, Podvyšehradí (30 dvorců), Krušina s rotundou sv. Pankráce (ves 1205, rotunda 12. stol., poloha přibližná), rotunda sv. Longina.
+- Vinice na svahu nad Údolím (vinice doložené od 12.–13. století, rozsah domyšlený).
+- Řemeslný areál u Botiče (10.–12. stol.) už chybí. Schematické domy podhradí (mesto13) nahrazeny dvorci.
+- Stromy na nových stavbách se skrývají jen v letech 1080 a 1258/1264 (společné přepínání TRH).
+
+== Vyšehrad a okolí kolem roku 1380 (uprav21.py) ==
+- Horní město podle schématu F. Kašičky a B. Nechvátala (Vyšehrad v době husitské): kanovnické domy v blocích od kapitulního chrámu k cestě mezi branami, proboštství, pět kněžských dvorců, škola, tržiště se studnou u rotundy sv. Martina, kostelík sv. Jana Stětí, dům rychtáře s krčmou, domky a dílny střelců a strážných u Špičky, dům střelce u Jeruzalémské brány. Doloženo písemně, polohy a podoba domyšlené.
+- Dolní město (Podvyšehradí): bývalé podhradní tržiště, kapitulní lázně hned za Botičem, mlýn s kolem na Botiči, vápenice pod skálou, přívoz, zahrady, chmelnice za hradbou, sklady dřeva v Podskalí.
+- Kostely Nového Města (stojí dodnes, podoba 14. stol. zjednodušená): Karlov s klášterem, Emauzy, Na Slupi, sv. Apolinář, sv. Kateřina, špitál sv. Bartoloměje. Zůstávají i v roce 1420.
+- Hradba Nového Města vedena po severní hraně Nuselského údolí k nároží u Karlova (dochovaný úsek Folimanka – Na Slupi), přesnost asi 30 m.
+- Oprava: listí vinic 1380 a 1258 mělo bílou barvu. Krušina v roce 1258 přesunuta na polohu kostela sv. Pankráce z roku 1380.
+
+== Vyšehrad a okolí v roce 1420 (uprav22.py) ==
+- Podle Vavřince z Březové a F. Kašičky s B. Nechvátalem: tábor Pražanů u kostela sv. Pankráce (stany, boudy, násep a příkop), obléhací náspy s palisádou, příkopy a sruby od sv. Pankráce do Nuselského údolí a k Podolí, vnitřní linie proti Vyšehradu, baterie velkých pušek Na Slovanech a ve Slupích, řetěz přes Vltavu u ostrova u Podolí, bojiště 1. listopadu (od Michle a od Podolí k močidlům u sv. Pankráce), odchod posádky Táborskou branou a Pražané u Jeruzalémské brány.
+- Vypálené kanovnické domy, proboštství, kněžské dvorce, škola, kostelík sv. Jana Stětí a dům rychtáře (zástavba z roku 1380). Průběh linií, počty a míra zkázy jsou domyšlené.
+- Podvyšehradí (lázně, mlýn, vápenice, přívoz, zahrady) zůstává vidět i v roce 1420.
+- Oprava: slučování geometrie (slouc) přesouvalo stavby jednotlivých období do společné skupiny, takže dvorce z roku 990 byly vidět i v roce 1080 a stavby z roku 1380 i v roce 1420; Jistota roku 1380 je barvila oranžově místo červeně. Každé období se nyní slučuje zvlášť.
+
+== Barokní pevnost 1700: doplnění a opravy grafiky (uprav23.py) ==
+- Prachárna (2. pol. 17. stol.) na zdivu 2. paláce, kostel Stětí sv. Jana Křtitele snížený a zarovnaný do valu, staré děkanství s ovocnou zahradou, staré proboštství se zelinářskou zahradou, pole a hřbitov u kapitulního kostela (plán O. Allena 1685), koule ve vysokých záhonech u vjezdu (Ruffer 1861), strážnice u bran, děla na hrotech bastionů (domyšlené).
+- Okolí: Botič na dnešním terénu, kostely Nového Města (zjednodušená gotická podoba), raně barokní kostel sv. Pankráce se hřbitovem, předpolí do 220 m od hradeb bez stromů.
+- Opravy grafiky: koruna valů v barvě trávy; pletené ploty (990, 1080, 1258) a lávky přes Botič byly natočené napříč, nyní vedou podél plotu.
+
+== Brána Špička: kontrola a přestavba podle pramenů (uprav24.py) ==
+- Podle Kašičky a Nechvátala (Staletá Praha 1977) a Wiehlovy rekonstrukce (1903): obdélník 17 × 27,5 m vysunutý před hradbu ve zlomu na šíji, dva hranolové pylony s průjezdem, lomené portály, padací hřeben, vrata, zvedací most přes skalní příkop, střílny, tři větší okna v patře, kružbový pás pod římsou, krytý hrázděný ochoz na kamenné římse s konzolami, 8 nárožních věžiček a 9. na hřebeni, vysoké jehlancové stříšky.
+- Dříve: dvě vysoké samostatné věže s jehlanovými střechami a ochoz jen nad průjezdem. Brána je posunutá tak, aby severní pylon seděl na dochovaném torzu.
+- 1420: brána beze změny (přečkala dobytí). 1700: bez ochozu a patra, přízemí pod nízkou valbou (sklad v hornwerku). Dnes: torzo severního pylonu do 5,5 m.
+- Dnes: schematické domy okolní zástavby už nestojí v citadele ani na torzu.
+- Zjednodušeno: dvakrát zalomený průjezd, tvar hlavní střechy, výšky pater, rozsah příkopu.
+
+== Procházka po celém Vyšehradě (uprav25.py) ==
+- Hranice chůze rozšířené z okolí rotundy na celý Vyšehrad: od Vltavy po Táborskou bránu, od Podskalí po Podolí. Do řeky se vstoupit nedá, zdi a domy dál blokují (kromě 1700 a dneška, kde se chodí po terénu).
+- Běh: Shift nebo tlačítko Běh (3,5× rychleji).
+- Nabídka „Přejít na…“: rotunda sv. Jana, kapitulní chrám, bazilika sv. Vavřince, Libušina lázeň, Jeruzalémská brána, rotunda sv. Martina, Leopoldova brána, brána Špička, Táborská brána. Místo, kam vás nabídka přenese, se vybírá automaticky tak, aby nestálo uvnitř stavby a aby výhled ke stavbě nebyl zakrytý.
+- Na úzkém displeji se skryje nápověda, aby se vešla tlačítka.
+
+== Revize grafiky a věrohodnosti (uprav26.py) ==
+- Prošel jsem přehledové i blízké pohledy ve všech obdobích (990 až dnes).
+- Vinice 1380/1420: místo souvislého koberce révy jednotlivé parcely s mezemi a pěšinami. Část parcel leží ladem nebo s řidší výsadbou, barva listí se mezi parcelami liší (různé stáří výsadby) a místy stojí viniční domek.
+- Kopce na obzoru (Letná, Petřín a další): místo hladkých tmavých polokoulí, které působily jako plovoucí čočky, mají nepravidelný hřbet a vzdušnou perspektivu (světlejší a namodralé v oparu).
+- Středověká zástavba (1258–1420, Nové Město, Podskalí, Podvyšehradí): šindelové střechy místo oranžových tašek; pálená taška zůstává jen u kamenných domů v horním městě. Pálená krytina byla v Praze 14. století vzácná.
+- Zkontrolováno bez nálezu chyby: základy předrománského kostela 990, Táborská a Leopoldova brána 1700, citadela dnes, brána Špička.
+
+== Terén podle doby a Nové Město 1380 (uprav27.py) ==
+- Břeh Vltavy v letech 990–1420: místo novodobé nábřežní zdi (skok 4–5 m) pozvolný břeh, a to do 46 m od vody a jen na nízkých terasách (skála pod Vyšehradem se nemění). Rok 1700 a dnešek používají dnešní terén.
+- Šíje před Špičkou: skalní příkop asi 10 m široký a 5 m hluboký, přes něj zvedací most a dřevěný žlab vodovodu. Terén je tu jemná záplata s krokem 2 m, protože příkop leží mimo podrobný terén DMR 5G. Hloubka a šířka příkopu jsou odhad.
+- Nové Město (1380, 1420, 1700): domy v uliční čáře podél Vyšehradské, Na Slupi, Ječné, Apolinářské, Ke Karlovu, Kateřinské, Žitné, Štěpánské, Spálené a Na Zderaze, kolem Dobytčího trhu (Karlovo nám.) s udusaným povrchem a radnicí s věží (stavba od 1377). Na severu je zástavba hustá a dvoupatrová, na jihu u Vyšehradu řídká se zahradami a ploty. Na trhu, v ulicích a v domech nerostou stromy. Průběh ulic je schematický, odvozený z dnešní sítě; jednotlivé domy jsou domyšlené. Náhodně rozmístěné domy zůstaly jen daleko na severu.
+- Vinice Děkanství už nesahá k mostu před Špičkou.
+
+== Stavby podle vedut 1562–1679 (uprav28.py) ==
+Zdroj: P. Uličný, Vyšehrad v době Karla IV. a Václava IV., Staletá Praha 2017. Jde o rozbor Pieroniho plánů (kolem 1626), Peterleho vedy (1562), van Vianena, Sadelera (1606), Saveryho (kolem 1610) a Ouden-Allena (1679).
+- Věže hradby z let 1348–1350 (1380, 1420): otevřený ochoz s cimbuřím místo jehlanových střech.
+- Dvojice věží na severu akropole: západní vyšší (19 m) se stříškou, východní nižší s dřevěným ochozem, mezi nimi nízká zeď s cimbuřím.
+- Nárožní věž na severozápadě: ochoz s cimbuřím a nad ním menší patro se stříškou. V roce 1700 stojí i na dnešním terénu, protože ji Ouden-Allen roku 1679 kreslí.
+- 1700: přízemní roubený dům přiléhající od západu k rotundě sv. Martina (prodán 1526, zbořen 1840–41).
+- Ověřeno bez změny: Špička (Sadeler: průjezd mezi dvěma nízkými komorami stejné výšky), rotunda sv. Martina (Savery: románská s lucernou se sdruženými okny), paláce p1–p4.
+
+== Stopy událostí v krajině (uprav29.py) ==
+Zdroj: Kašička a Nechvátal, Vyšehrad v době husitské (Staletá Praha 1984).
+- Rok 1420, Podvyšehradí (vypálila ho královská posádka v květnu 1420): asi 85 % domů leží jako ohořelé zbytky zdí s trámy.
+- Rok 1420, Podskalí (poškodily ho výpady posádky): ohořelé zbytky místo asi 40 % domů.
+- Rok 1420, další stavby: špitál s kostelem Pokory P. Marie a kapitulní lázeň jsou vyhořelé rozvaliny. Kapitulní mlýn stojí.
+- Vinice zůstaly, protože je prameny jako zničené neuvádějí. Bourání hradby k městu začalo až po kapitulaci, model ho neukazuje.
+- Rok 1700: v předpolí pevnosti bez stromů zůstaly pařezy.
+- Oprava: domy podél cesty v Podvyšehradí dostaly šindelové střechy (předtím omylem oranžové tašky).
+
+== Roční doby a materiály (uprav30.py) ==
+- Nový přepínač Roční doba: léto, podzim, zima. Platí pro všechna období.
+  - Podzim: listí se po skupinách stromů zbarví do žluta, oranžova a hněda, část zůstane zelená; tráva zežloutne.
+  - Zima: listnaté koruny jsou holé (část zůstane zelená), sníh leží na terénu, střechách a korunách podle sklonu plochy.
+  - Světlo, mlha, barva vody a kopce na obzoru se mění podle roční doby.
+- Domy podhradí s šindelovými střechami (1258–1700): kromě omítky i dřevěné (asi 30 %) a kamenné (asi 15 %) stěny.
+- Cesty 1380: vyjeté koleje, tmavší krajnice a kaluže; cesty 990–1264 a ulice Nového Města mají kaluže a krajnice.
+
+== Život podle doby (uprav31.py) ==
+- Lidé podle stavu: vojáci mají přilbu a kopí, kanovníci u kanovnických domů (1380) černou kleriku s bílou rochetou, ženy bílou roušku, muži čepici.
+- Vltava: plující vory dříví (často dva za sebou), u podskalského břehu kotví svázané vory, po řece jezdí loďky. Vory jsou v letech 1258, 1380 a 1700, ve 1420 jen kotvící; v roce 1080 jen loďky.
+- Trhy:
+  - 1080 a 1258: podhradní trh v Podvyšehradí se stánky, plachtami, zbožím a lidmi (ve 14. století už „bývalé tržiště“).
+  - 1380: trh u sv. Jana Stětí v horním městě.
+- Dobytek: přibyla stáda v roce 1080 a na předpolí v roce 1700.
+- Počty, polohy a podoba jsou domyšlené.
+
+== Jistota se čtyřmi stupni (uprav32.py) ==
+- Mezi „Doložené“ (zelená) a „Doložený půdorys, podoba odhadem“ (oranžová) přibyl stupeň „Podoba doložená vyobrazením nebo popisem“ (modrá).
+- Modře je:
+  - brána Špička v roce 1380 (Sadeler, Wiehl, Kašička a Nechvátal) i v roce 1700 bez patra (rytina 1668);
+  - věže hradby s ochozy (Peterle);
+  - dvojice věží na severu akropole (van Vianen);
+  - nárožní věž na severozápadě v letech 1380 a 1700 (Ouden-Allen);
+  - dům u sv. Martina v roce 1700.
+- Stavby z doplňků roku 1700 (prachárna, děkanství, strážnice a další) mají v Jistotě vlastní barvu: velké oranžově, drobné červeně.
+- Pařezy roku 1700 jsou jen v předpolí, ne uvnitř pevnosti.
+
+== Revize rok po roku (uprav33.py) ==
+- Prošel jsem všech 8 období: přehled, akropoli, podhradí, východní část a rotundu zblízka. Automaticky jsem zkontroloval, zda u každého popisku daného roku stojí nějaká stavba.
+- Opravy:
+  - Procházka: skok „Rotunda sv. Jana“ teď vede k rotundě na zvolené poloze, ne vždy k bodu K1.
+  - Roky 1258 a 1264: popisek Podvyšehradí stál na prázdné louce; přesunut k dvorcům.
+  - Rok 1700: k popisku „Hradba k Novému Městu“ přibyla hradba. Je to barokní hradba Nového Města, zjednodušená bez bastionů, z cihel, na dnešním terénu.
+- Bez chyb: rotunda ve všech obdobích (990 nová, 1258 zpustlá, 1264 opravená, 1380–1700 neznámá), přechody mezi obdobími (nic nepřesahuje do jiného roku), roční doby a Jistota.
+
+== Opevnění Nového Města v roce 1700 (uprav34.py) ==
+- Úsek Vyšehrad – Karlov: gotická (karlovská) hradba s cimbuřím a zastřešenými věžemi. Podle AMČR (Praha archeologická) zůstala v barokním opevnění téměř beze změny až do 2. poloviny 19. století.
+- Na nároží Karlova bastion XXXI „U Božích muk“. Vznikl přestavbou gotického opevnění na přelomu 17. a 18. století.
+- Severně od Karlova cihlová kurtina a 4 sypané bastiony s cihlovým lícem v rozestupu asi 250–280 m; brána sv. Jana (Svinská) a Koňská brána.
+- Domyšlené: přesná poloha a tvar bastionů (Hubrův plán z roku 1769 jsem neměl k dispozici), chybí příkop a zemní násep za kurtinou.
+
+== Kontrola chůze: propadání a neviditelné překážky (uprav35.py) ==
+Automatický test ve všech obdobích. Porovnává výšku chůze s vykresleným terénem po 5 m na celé ploše procházky a zkouší, kam se dá dojít z rotundy po mřížce 3 m.
+- Propadání: na okraji podrobného terénu (DMR 5G) se vykreslená krajina s krokem 20 m lišila od výšky chůze až o 4,7 m (Podskalí u severního okraje). V roce 1700 a dnes to bylo až 14 m (východní okraj u Nuselského údolí), takže se dalo ocitnout pod povrchem. Opraveno: pás 80 m kolem mřížky má vlastní jemný terén s krokem 2 m, zvlášť pro středověk a pro rok 1700/dnešek. Zbývající rozdíl dál od mřížky je nejvýš 0,8 m (oko je ve výšce 1,65 m).
+- Neviditelné překážky: kolize platily, i když byla skrytá nadřazená skupina stavby. V roce 990 tak v chůzi bránily kolize stovek staveb z pozdějších let. Opraveno: kolize platí jen pro opravdu viditelné stavby.
+- Nové kolize: pylony brány Špičky (průjezd zůstává volný), barokní bastiony a brány Nového Města v roce 1700.
+- Dosažitelnost: dojít se dá všude kromě protějšího (levého) břehu Vltavy a v letech 1700 a dnes úzkého pruhu dnešního nábřeží pod skálou u Podolí, který od zbytku odděluje voda.
+- Zůstává: běžné domy podhradí a Nového Města a dnešní zástavba nemají kolize, takže jimi lze projít; na terénu se tím ale nepropadne.
+
+== Optimalizace (uprav36.py) ==
+Měřeno v testovacím prohlížeči: kreslicí volání za snímek v přehledu (včetně stínů) a čas sestavení scény.
+- Stavby se značkou Jistoty se dosud vůbec neslučovaly, v roce 1380 to bylo přes 1500 samostatných objektů. Teď se slučují zvlášť podle značky, barvy Jistoty zůstávají.
+- Stejné materiály vytvořené zvlášť se slučují jako jeden; větší bloky slučování.
+- Kouř z komínů je v jednom objektu na skupinu (dřív 82 samostatných v Novém Městě).
+- Drobnosti do 1,6 m nevrhají stín.
+- Při otáčení kamerou a chůzi se kreslí v nižším rozlišení (na telefonu 1×, na počítači 1,25×), po zastavení zase v plném.
+- Rychlejší sestavení: slučování vrcholů přímo nad poli, rychlé odmítnutí stromů daleko od staveb, kruhové zábory v mřížce 16 m.
+- Výsledek:
+  - Kreslicí volání: 990: 1693 → 1082; 1080: 1650 → 881; 1258: 1611 → 976; 1264: 1814 → 1179; 1380: 3097 → 772; 1420: 2858 → 616; 1700: 1081 → 404; dnes: 742 → 513.
+  - Sestavení scény: 7,6 s → 6,1 s.
+  - Paměť JavaScriptu: 234 MB → 172 MB; geometrií 851 → 548.
+- Nezměněno: počet trojúhelníků (2,1–2,8 milionu) a generování textur při načtení (asi čtvrtina času sestavení).
+
+== Mincovna (uprav37.py) ==
+Co se ví:
+- Mincovnu dokládají jen mince. Denáry s opisem Vyšehradu (VVISEGRAD, VISEGRAD, VSEGRAD aj.) se tu razily asi 992–1012, za Boleslava II., Boleslava III. a Jaromíra. J. Hásková rozlišila 32 typů. Nejstarší ražby (992–995) nesou jména mincířů NOC a ZANTA, před rokem 1012 se objevuje ZENSA (L. Hrdlička – B. Nechvátal, Sborník NM A).
+- Ražba možná chvíli pokračovala i po roce 1012. Pro dobu Vratislava II. (konec 11. století) ale doklady nejsou (L. Varadzin).
+- Budova mincovny se nenašla. Hrdlička a Nechvátal ji kladou k sídlu panovníka na akropoli.
+- Doložená je dílna na stříbro a zlato na akropoli, zhruba před ústím pozdějšího románského mostu. Je z poslední třetiny 10. až 1. poloviny 11. století. Zpracovávala se tu ruda až na čisté stříbro odlévané do prutů a zanikla kolem poloviny 11. století (L. Varadzin; J. Zavřel – L. Varadzin 2015).
+Co model ukazuje (rok 990):
+- Mincovna stojí hned vedle této dílny, v ohrazeném dvorku s brankou a strážcem: srub 5,2 x 4 m se šindelovou střechou a podsíň k jihu.
+- Postup ruční ražby ve čtyřech krocích:
+  1. Prut se na kovadlině roztepe na plech.
+  2. Nůžkami se nastříhají střížky.
+  3. Střížky se vyžíhají v pánvi s uhlím.
+  4. Razí se mezi dolním razidlem zapuštěným do dubového špalku a horním razidlem, do kterého se udeří kladivem.
+- Uvnitř srubu je stůl s vážkami, pruty a miskou denárů, okovaná truhla a mincíř.
+- Domyšlené (Jistota: hypotéza): poloha, podoba budovy, ohrada a rozmístění pracovišť. Jinou možností je místo přímo u knížecího paláce na západě akropole.
+Opravy:
+- Dřívější zástupný srub s pecí u jižní hradby (poloha neznámá) je odstraněn.
+- V roce 1080 mincovna zrušena, protože ražba Vratislava II. na Vyšehradě doložená není.
+
+== Rotunda sv. Martina: vzhled (uprav38.py, martin.py) ==
+Doloženo: vnitřní průměr lodi 6,5 m, zdivo kolem 0,95 m, apsida vystupuje o 2,2 m a má půdorys parabolické podkovy, na apsidě lisény, původní vstup od západu. Zdivo je z nevysokých kvádříků. Dnešní jižní portál, lucerna v nynější podobě a obloučkový vlys jsou z obnovy A. Bauma 1878–80.
+Opravy:
+- Střecha apsidy byla hřebenová (od zdi lodi šel vodorovný hřeben, takže apsida vypadala jako hranatá přístavba). Teď je to polokužel s vrcholem u zdi lodi, jak bývá u románských apsid.
+- Zdivo mělo stejnou pravidelnou světle žlutou texturu jako jiné stavby. Teď má vlastní texturu: řádky kvádříků 11–20 cm, délky 20–48 cm, šedookrová opuka s tmavšími a nažloutlými kusy a vápennou maltou ve spárách. Na apsidě a lodi se tím lépe čte hmota stavby.
+Zůstává odhadem: výšky (odečtené z fotografie), krytina středověké střechy (šindel) a podoba lucerny před rokem 1878.
+
+== Okolí rotundy sv. Martina (uprav39.py) ==
+Kontrola rok po roku proti pramenům (Nechvátal; Kašička – Nechvátal; poloha kaple P. Marie Šancovské a OSM).
+V pořádku:
+- poloha rotundy (souhlasí se souřadnicemi);
+- 990 bez rotundy;
+- 1080 rotunda těsně za valem na východním okraji hradiště, se vstupem do hradiště u ní;
+- hřbitov kolem rotundy jen v letech 1258/1264 (12. a 13. století);
+- Leopoldova brána;
+- dřevěný dům přiléhající k rotundě od západu (Savery 1601, zbořen 1840–41).
+Opraveno:
+- Kostel Stětí sv. Jana Křtitele stál v modelu asi o 90 m jinde (u Leopoldovy brány). Zbytky jsou dnes ve valu za kaplí P. Marie Šancovské, asi 60 m severovýchodně od rotundy. Teď stojí přímo na gotické hradbě (1380) jako dvoulodní kostel s věžičkou na hřebeni a polygonálním závěrem přes vnější líc hradby. V roce 1420 tu jsou jeho trosky. V roce 1700 je v modelu jen západní část zarovnaná do valu (východní část se v 50. letech 17. století zbořila). Hřbitov u něj už model měl na správném místě, hroby se teď nekreslí pod kostelem.
+- Tržiště 1380 přesunuto mezi rotundu a kostelík (schéma „tržiště s kostelem sv. Jana Stětí a rotundou sv. Martina“). Dům proboštského rychtáře s krčmou je blíž u cesty k Špičce.
+- Hřbitov u sv. Martina (1258/1264) má nízkou ohradní zeď (výzkumy 1924–26: „pravděpodobně oddělený nízkou zdí“) s průchody tam, kde vede cesta. Stromy uvnitř hřbitova jsou odstraněné.
+Zůstává / nejisté:
+- Brána hradiště 990 v jihovýchodním rohu valu: brány nebyly zjištěny, Nechvátal předpokládá vstup od východu u rotundy.
+- Příkop z počátku 14. století u rotundy (doložen) model nemá, protože nespadá do žádného z jeho období.
+- V období Dnes končí podrobný terén a ortofoto asi 30 m východně od rotundy (x = 260 m). Bastiony, kaple P. Marie Šancovské a Táborská brána jsou proto mimo podrobnou část.
+
+== Cesty ve všech obdobích (uprav40.py) ==
+Pravidlo: cesta vede k bráně, mostu nebo vchodu kostela. Nevede skrz stavbu, hřbitov ani val bez brány.
+- 990: přidána cesta od brány akropole k sídlu. Předtím akropole neměla žádnou cestu, cesty předhradí končily u brány.
+- 1080, 1258, 1264:
+  - Cesty vedly středem rotundy sv. Martina a přes hřbitov. Teď ji obcházejí ze západu a k západnímu vchodu vede krátká odbočka (původní vstup od západu je doložený).
+  - Cesta na Pankrác šla v roce 1080 přes plný val bez brány. Teď vede jihovýchodní branou hradiště.
+  - Cesta od severní brány končila u sv. Vavřince. Teď pokračuje k bráně akropole, mimo hřbitov.
+  - Hřbitovní zeď u Martina (1258/1264) má jediný průchod od západu.
+  - Dvorce předhradí neleží na přeložené cestě.
+- 1380 a 1420: komunikační kříž podle F. Kašičky a B. Nechvátala.
+  - Severojižní rameno vede od Jeruzalémské brány k bráně akropole.
+  - Východozápadní rameno navazuje na směr dělicího příkopu mezi královským dvorcem a kapitulou. Vede přes tržiště u sv. Martina a sv. Jana Stětí, kolem domu rychtáře s krčmou a domků střelců a strážných ke Špičce a dál na Pankrác. Ta část předtím mimo podrobný terén chyběla.
+  - Zrušena šikmá cesta od brány akropole přímo ke Špičce, která míjela tržiště, rotundu i krčmu.
+  - Domky střelců a strážných stojí podél nové cesty.
+- 1700:
+  - Cesta od Leopoldovy brány vede těsně kolem rotundy sv. Martina ze západu (za dřevěným domem), ne 30 m od ní.
+  - Nově vede dál přes Špičku a Táborskou bránu na Pankrác.
+  - Leopoldova brána byla podle některých zpráv dlouho zazděná (údaje se liší), model ji ukazuje průjezdnou.
+- Dnes: cesty podle ortofota, beze změny.
+Odhad: přesné trasy. Doložené jsou brány, mosty a cíle cest.
+
+== Knížecí sídlo 990: sloupová aula (uprav41.py) ==
+Doloženo:
+- Palác stál pravděpodobně na nejzápadnější části akropole nad skálou, základy se bezpečně nenašly (Hrdlička – Nechvátal).
+- Kamenný palác 45 × 11 m postavil až Vratislav II.
+- L. Varadzin (Vyšehrad ve středověku, 2025) uvádí mezi doklady knížecího Vyšehradu dřevěné auly a nezastavěné shromažďovací prostranství.
+V modelu místo dlouhého srubu sloupová aula na půdorysu z Varadzinovy rekonstrukce (23 × 9,5 m):
+- obvodové nosné sloupy a fošnové stěny;
+- dvě řady vnitřních sloupů s vaznicemi (trojlodní sál);
+- vysoká šindelová střecha s otvory pro kouř ve štítech;
+- dlouhé ohniště s kotlem;
+- lavice a stoly podél stěn;
+- vyvýšené místo knížete se stolcem a kožešinou u západního štítu, za ním červená látka;
+- vchod z východu od prostranství.
+Kolem auly:
+- vedle stojí menší obydlí;
+- popisek „Shromažďovací prostranství“.
+Ovládání: tlačítko Sídlo 990 zavede dovnitř. V procházce se do auly dá vejít.
+Domyšlené (Jistota: hypotéza): konstrukce, výška, vybavení a rozdělení staveb.
