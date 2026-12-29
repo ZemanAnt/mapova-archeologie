@@ -1,4 +1,14 @@
-Balíček: tento ZIP obsahuje jen soubory potřebné ke spuštění modelu (otevřete index.html). Rendery, exporty .glb pro Blender, kontrolní plán a skripty jsou zvlášť v Rotunda_sv_Jana_3D_doplnky.zip.
+ROTUNDA SV. JANA, VYŠEHRAD – KOMPLETNÍ BALÍČEK
+==============================================
+Spuštění: rozbalte celou složku a otevřete index.html v prohlížeči (Chrome, Edge, Firefox). Internet není potřeba.
+
+Obsah:
+- index.html a *.js – interaktivní 3D model (všechna období 990–dnes)
+- rendery/ – obrázky z modelu (01–70)
+- modely_glb/ – 3D modely rotundy a sv. Vavřince ve formátu GLB
+- plany/ – kontrola podle plánů (GeoJSON, PNG), plan.json, hradby_model.json
+- skripty/ – Python skripty pro generování modelu, terénu a maleb
+- historie_uprav/ – všechny úpravové skripty a bloky kódu (README.txt popisuje pořadí)
 
 Rotunda sv. Jana Evangelisty, Vyšehrad - hypotetická 3D rekonstrukce
 
@@ -395,3 +405,150 @@ Kolem auly:
 - popisek „Shromažďovací prostranství“.
 Ovládání: tlačítko Sídlo 990 zavede dovnitř. V procházce se do auly dá vejít.
 Domyšlené (Jistota: hypotéza): konstrukce, výška, vybavení a rozdělení staveb.
+
+== Grafika roku 990 (uprav42.py) ==
+- Klády srubů a věží bran mají strukturu dřeva: podélná vlákna, trhliny, suky a zbytky kůry. Dřív to byly hladké jednobarevné válce. Platí ve všech obdobích.
+- Doškové střechy mají řady svazků slámy se stínem pod každou řadou, jednotlivá stébla a lehké zvětrání. Dřív to byla rozmazaná šmouha.
+- Kolem domů, dvorců, auly, dílny a mincovny je udusaná hlína. Přechod do trávy je nepravidelný.
+- Trsy trávy jsou nově i v předhradí, v hloučcích. U plotů, domů a valu jsou vyšší. Nerostou na cestách, ve stavbách, v aule, dílně ani mincovně.
+- V aule a dílně svítí oheň teplým světlem. Ze štítů auly stoupá kouř.
+- Výkon (990): kreslicí volání 1102 → 1189, načtení v testovacím prohlížeči asi o 2 s delší.
+
+== Rotunda sv. Martina: stavební vývoj podle pramenů (uprav43.py, martin.py) ==
+Prameny:
+- B. Nechvátal, Rotunda sv. Martina na Vyšehradě, Archaeologia historica 30, 2005 (výsledky K. Gutha 1924–26);
+- B. Nechvátal a kol. 2009 (monografie);
+- D. Prix 1998;
+- Královská kolegiátní kapitula;
+- Encyklopedie Prahy 2.
+Časová osa:
+- Poslední třetina 11. století: vznik. Často se klade k roku 1100, pamětní deska uvádí 1116.
+- 11.–13. století: hřbitov v kruhu, hlavně na východě a severu.
+- 1. polovina 14. století: první písemné zprávy. 1396 kaple chorálistů (capella choralistarum ještě 1533).
+- 1420: vyplenění bez stavebního poškození.
+- 16. století: obecní vězení městečka Vyšehrad.
+- Třicetiletá válka: prachárna.
+- 1678: nová krytina.
+- 1719: obnova k bohoslužbám s barokním portálem (rovné nadpraží, segmentová římsa), dlažbou a oltářem.
+- 1757: pruská dělová koule.
+- 1783/84–1848: zrušena, vojenský sklad a byty pro chudé, v apsidě kuchyně, v klenbě otvor pro komín.
+- 1841: záchrana před zbořením (hrabě K. Chotek). Snížení terénu na západě, zazdění západního vchodu.
+- 1875: výkup kapitulou.
+- 1878–80: oprava podle A. Bauma.
+  - Jižní novorománský portál.
+  - Okna se šambránami, nově prolomené severní okno apsidy.
+  - Sloupky v lucerně, obloučkový vlys.
+  - Malby: apsida podle návrhu J. Hellicha, loď a kupole A. König.
+- Do 1915 omítnutá.
+- 1917: zpevnění základů.
+- 1991: poslední oprava.
+Změny v modelu:
+- Středověk: podlaha apsidy v úrovni lodi, stupeň je barokní (Guth: dvě raně středověké mazanicové podlahy ve stejné úrovni).
+- Středověk: apsida má jen jižní okno. Dřív měla domyšlené východní.
+- Dnes: apsida má jižní a severní okno (1878). Dřív východní.
+- 1700: rotunda omítnutá, popisek „prachárna“.
+- Popis rotundy přepsán podle časové osy, hřbitov datován do 11.–13. století.
+Rozpor: lisény na apsidě jsou podle D. Prixe původní, podle B. Nechvátala novodobé. Model je ponechává.
+
+== Kostel Stětí sv. Jana Křtitele: stavba, vnitřek, plány (uprav44.py, jan_blok.js) ==
+Prameny:
+- kkvys.cz, Vyšehradská zastavení (kostelík Stětí sv. Jana Křtitele);
+- Encyklopedie Prahy 2 (heslo kostela);
+- F. Kašička, B. Nechvátal, Staletá Praha (rekonstrukce: polygonální závěr přesahoval vnější líc hradby);
+- L. Hrdlička, B. Nechvátal, Archaeologia historica 24, 1999 (bourání východní části po 1622/1648).
+Časová osa:
+- Polovina 14. století: menší dvoulodní kostel, dvě podpory kleneb, pětiboký presbytář vybíhající z hradby. 1352 kaple sv. Kříže (farní kostel). Kolem 1380 podle kkvys.
+- Po 1420: ve špatném stavu.
+- 1559: farní kostel sv. Jana v hradbách. Po požáru po 1562 zanikly strmé štíty.
+- 1624 / 1654 (prameny se liší): zkrácen z obou stran, presbytář zbořen, boční zdi sníženy, nižší klenba, zasypán valem.
+- Po 1741: bourání zastaveno, barokní úprava torza. 1750 sakristie, 1764 kaple P. Marie Šancovské s chodbou.
+- 1784/1787: zrušen, sklad, zbrojnice, kostnice, chudobinec, chlév.
+- 1882: koupě kapitulou, po 1883 úprava průčelí kaple (A. Baum, B. Münzberger). Od 2013 rekonstrukce.
+- Dnes: vidět jen západní průčelí z neomítnuté cihly. Uvnitř 4 pilíře, 3 lodě, křížové klenby, mělký trojboký závěr, niky s konchami, oltářní nika, klasicistní menza ze slivenecského mramoru, barokní portály 1723–1729. Kobka pod SV částí.
+Model:
+- 1380 (skupina N1380.gv): loď 239,4–255 × 27,9–38,1. Dva osmiboké pilíře na ose, 2 × 3 pole lomených žebrových kleneb. Vítězný oblouk 3,2 m. Presbytář 5/8 se středem 257,6 / 33, prochází gotickou hradbou (mezera v hradbě r = 4,8 m). Opěráky, tašková střecha mezi štíty, okulus, sanktusník. Oltáře, křtitelnice, věčné světlo, světla uvnitř.
+- 1420 (N1420.g): bez střechy, západní dvě pole klenby zřícená, suť a ohořelé trámy.
+- 1700 (N1700.g) a Dnes (wD): torzo 242,3–253,7. Cihelné průčelí v opěrné zdi valu na x = 241,05, dveře a tři segmentová okna. Čtyři pilíře, 3 × 3 pole, trojboký závěr s konchami a oltářní nikou. Dnes menza a portály, 1700 oltář a lavice.
+- Terén Dnes / 1700: val za průčelím dorovnán na výšku koruny. Terén uvnitř kostela se skryje, když je kamera uvnitř (JCLf, discard v shaderu).
+- Odstraněn starý odhad kostela z uprav4 (budova natočená o 0,42 u 250,5 / 32,5), kos() z roku 1380 i hd() z roku 1700.
+- Tlačítko „Sv. Jan Stětí“ dá pohled dovnitř podle zvoleného roku (jinak přepne na 1380).
+Odhad: přesná poloha, délky, výšky, okna, střechy, sanktusník, vybavení a délka dnešního torza. Prameny se rozcházejí v počtu oken průčelí (2 nebo 3) a v datu zkrácení (1624 nebo 1654).
+
+== Výkon a jeden zdroj (uprav45.py) ==
+Měření (headless Chrome se softwarovým WebGL, přehledový pohled, draw calls před → po):
+- 990: 1187 → 836; 1080: 922 → 799; 1258: 994 → 744; 1264: 1197 → 812;
+- 1380: 810 → 540; 1420: 629 → 550; 1700: 429 → 417; Dnes: 531 → 408.
+Co se změnilo:
+- Meshe s polem materiálů se před slučováním rozdělí po skupinách a jdou do společných dávek.
+- Zóna kolem dvorku a dílny roku 990 (skrytá v roce 1080) se slučuje celá místo po buňkách 10 m.
+- Domy, které se roku 1420 mění v ruiny, mají buňky 6 m jen v roce 1420. V roce 1380 se kreslí jedna sloučená kopie (RVIS).
+- Části rotundy sv. Jana (krov, okna, interiéry 990/1264, lustr, trámy, oltáře) se sloučí podle materiálu uvnitř svých skupin. Přepínání řezu a období funguje dál po skupinách.
+- Kontrola: rendery všech osmi období před a po jsou pixelově shodné (rozdíl jen v náhodné suti a kouři roku 1420), interiér rotundy 990 a 1264 beze změny.
+Start: skript se vykoná za asi 7,5 s, model je vidět asi po 9,6 s (softwarové WebGL). Stavba jednotlivých období zabírá jen asi 2 s, zbytek jsou společné textury (1,7 s), terén a první kompilace shaderů. Odložené stavění období by start zkrátilo jen málo, proto zatím není.
+Zdroj: od této verze je jediným zdrojem index.html. Skripty uprav7–uprav45 jsou v doplňcích ve složce historie_uprav jako záznam.
+
+== Ovládání: karta stavby, porovnání let, odkaz na pohled, chůze v kostele sv. Jana (uprav46.py, ovladani_blok.js) ==
+- Klepnutí nebo klik na stavbu (bez tažení): paprsek najde zasažený objekt a nejbližší popisek zvoleného roku do 38 m. Karta ukáže název, rok a jistotu zasaženého objektu (u terénu jistotu neuvádí). Tlačítko „Více v popisu“ otevře popis a posune ho na kapitolu se shodnými slovy, „Dovnitř“ je u sv. Jana Stětí, sídla 990, dílny, sv. Vavřince, sv. Martina, kapitulního chrámu a Libušiny lázně. Esc kartu zavře.
+- Porovnat roky: vlevo snímek vybraného roku (výchozí dnes, u dneška 990), vpravo živý model. Hranici posouvá táhlo myší, prstem nebo šipkami. Při pohybu kamery snímek zmizí a po zastavení se znovu vykreslí. Popisky na levé straně se skryjí.
+- Odkaz na pohled: rok, zobrazení a kamera se ukládají do adresy (#r=…&m=…&c=…&t=… v souřadnicích modelu). Otevření adresy s # obnoví stejný záběr. Tlačítko odkaz zkopíruje. V offline verzi funguje vždy; v náhledu v Claude se adresa vnitřní stránky nemusí přenést.
+- Procházka: kostel sv. Jana Stětí má v letech 1380 a 1420 zdi s průchodem dveřmi, podlahu a schody před portálem (podlaha je asi 1,7 m nad terénem u západního průčelí); v roce 1700 lze projít dveřmi do torza. Ve stavu Dnes procházka kolize nepoužívá (jako dosud).
+- Na mobilu karta vyjíždí dole, táhlo porovnání má 44 px.
+
+== Dnešní stavby: brány, kaple P. Marie Šancovské, hřbitov se Slavínem (uprav47.py, obsah_blok.js) ==
+Prameny: praha-vysehrad.cz (Leopoldova brána nejpozději 1672, Táborská brána); prague.eu (Cihelná brána 1841, průjezd a dva průchody pro pěší se strážnicemi; hřbitov: arkády A. Wiehla, toskánské sloupy z pískovce, Slavín 1889–1893); kudyznudy.cz (Leopoldova brána: štít se dvěma lvy a třemi erby); kaple Šancovská: osmiboká lucerna s měděnou bání, obnova B. Münzberger po koupi 1882; ortofoto a změřené půdorysy ČÚZK (polohy).
+Model (jen stav Dnes, skupina wD):
+- Leopoldova a Táborská brána: kopie podrobných modelů z roku 1700 (stojí dodnes). Schematický dům na místě Leopoldovy brány odstraněn.
+- Cihelná brána u 157,4 / 127: průčelí 21 × 9 m, výška 7,2 m, průjezd 4,2 m, průchody 1,7 m, strážnice s okny, atika, pískovcový sokl a bosáž.
+- Kaple P. Marie Šancovské u 229,6 / 40,1 (natočení 0,12): 12 × 9,6 m, sedlová střecha, lucerna s měděnou bání a křížem. V roce 1700 ještě nestojí.
+- Arkády hřbitova: severní od −90 / 120,2 k 26,2 / 108,8, východní 29,6 / 112,4–85,6; oblouky asi po 3,6 m, sloupy, sedlová tašková střecha.
+- Slavín u −5,8 / 90,6 (podle změřeného půdorysu 10 × 12,6 m): podstavec se schody na západě, hrobka, atika a socha génia, celkem asi 10 m.
+- Hroby: 667 ilustračních náhrobků a rámů v řadách mezi cestami.
+- Stromy z měření, které stály na nových stavbách, jsou vynechané; změřené domy na jejich místě také.
+- Výkon: Dnes 408 → 458 draw calls.
+Odhad: výšky, členění fasád, střechy, sochy a rozmístění hrobů. Severní arkáda je zakreslená z ortofota (přesnost asi 2 m).
+Nepodařilo se: dnešní stav za východním okrajem podrobného terénu (x nad 260) bez dat ČÚZK (server vrací 403); interiéry kapitulního chrámu po obdobích zůstávají na další krok.
+
+== Věrohodnost: seznam staveb, výzkumy, plány (uprav48.py, verohodnost_blok.js) ==
+- Seznam staveb: vypíše stavby zvoleného roku (podle popisků), u každé barvu jistoty (zjištěnou paprskem shora na stavbu pod popiskem), prameny, odhad a rozpor. Prameny jsou ručně sepsané pro 28 skupin staveb; ostatní odkazují na popis. Klepnutí na řádek přesune kameru a otevře kartu.
+- Rozpory v seznamu: lisény apsidy sv. Martina (D. Prix × B. Nechvátal), zkrácení sv. Jana Stětí (1624 × 1654) a počet oken jeho průčelí (2 × 3), ražba mincí za Vratislava II. (nedoložena).
+- Výzkumy (zdroj: B. Nechvátal, Knížecí a královská akropole na Vyšehradě, Archaeologia historica 38, 2013, s. 139–156): velký výzkum 1924–1935, 3. a 4. palác, příkop u kapličky sv. Vojtěcha (borovicové kůly, 14C 670–972) a před sv. Vavřincem, sondy S-209 až S-213 (1987–1988), S-216 až S-218 (1988), S-219 a S-220 (1989), S-225 a S-226 (1990), S-228 (1991), Staré purkrabství 2003–2005 a S-239, gotický kasemat, hrob při vodovodu 2010, sv. Vavřinec a sv. Martin (J. Müller). Červené pásy: základy 3. a 4. paláce a zjištěný průběh příkopu (sever a východ). Polohy sond jsou odvozené z popisu v textu (asi ±10 m), u příkopu přibližné.
+- Plány: obrysy z kontroly plánu (Vysehrad_kontrola_planu_v5.geojson): obvod akropole (P. Uličný 2017, ±3 m), paláce 1–4 (F. Kašička v Nechvátal 2013, obr. 2, ±3 m), možná poloha rotundy podle L. Varadzina s okruhem 10 m, bod H90 (plán 1990), románský most, východní brána. Pásy kopírují terén zvoleného roku.
+- Nepodařilo se: překryv původních plánových obrázků Kašičky a Nechvátala (nejsou k dispozici v použitelné podobě; digitalizace digilib vyžaduje CAPTCHA).
+
+== Atmosféra: denní doba, mlha, zvuky, prohlídka (uprav49) ==
+- Denní doba: Ráno / Poledne / Večer / Noc. Slunce se natočí (ráno od východu nízko, večer od západu), barvy a síla světla se násobí s ročním obdobím; v noci měsíční světlo a hvězdy. Poledne vrátí původní nastavení.
+- Mlha: čtyři průsvitné vrstvy nad hladinou Vltavy a kratší dohled.
+- Zvuk (výchozí vypnuto, vše syntetizované v prohlížeči přes Web Audio, žádné nahrávky): vítr podle výšky kamery, ptáci ve dne, cvrčci v noci, zvony (v roce 990 dřevěné klepání), kovárna a dílny a ruch tržiště podle vzdálenosti kamery od jejich popisků, řeka u vody, 1420 vrány, 1700 bubny posádky, dnes šum města. Zvuky jsou orientační, ne rekonstrukce.
+- Prohlídka: 10 zastávek 990 → dnes s krátkým komentářem, samy se posouvají po ~11 s; Předchozí / Pauza / Další / Konec, Esc, klepnutí do obrazu pozastaví.
+- Soubory: atmosfera_blok.js, uprav49.py (historie_uprav).
+
+== Lidé a zvířata podle období (uprav50, zivot_blok.js) ==
+- Tlačítko Pohyb (výchozí zapnuto, vypnuté při systémovém omezení animací). Postavy chodí po cestách daného roku (990, 1080, 1258/1264) a mezi domy; trasy se kontrolují proti zdem, vodě a prudkému svahu.
+- 990–1264: venkovský oděv, šátky a čepice, kněží v černém (od 1080), jezdci s přilbou, vůz s volem, psi, slepice a prasata u dvorců.
+- 1380: 70 chodců v barevnějším oděvu, kápě, 8 duchovních, 4 jezdci, 3 vozy.
+- 1420: husité s přilbami a sudlicemi, vozy, vrány nad troskami, žádná drůbež.
+- 1700: posádka v modrých kabátech a trojrozích pochoduje ve dvojstupu (důstojníci v červeném), několik civilistů, jezdci-důstojníci.
+- Dnes: návštěvníci bez pokrývek hlavy a psi.
+- Ptáci krouží nad ostrohem; v noci zůstane jen asi pětina chodců, a ti mají lucernu.
+- Počty, oděvy a trasy jsou ilustrační odhad, ne doložený stav.
+
+== Události a ruch v interiérech (uprav51, efekty_blok.js, udalosti_blok.js) ==
+- Tlačítko Událost (aktivní v letech 1080, 1380, 1420 a 1700) přehraje scénu s komentářem, kamerou, kouřem a zvukem (fanfáry, zvony, bubny, salvy, děla, hluk davu). Konec tlačítkem nebo Esc; denní doba se po skončení vrátí.
+  - 1080: kníže Vratislav II. s družinou přijíždí ke kapitulní bazilice, kanovníci mu jdou vstříc (domyšlená scéna).
+  - 1380: předvečer korunovace podle korunovačního řádu Karla IV. – procesí kanovníků, ukázání lýkových střevíců a mošny Přemysla Oráče, průvod s loučemi do Prahy (podoba průvodu domyšlená).
+  - 1420: 1. listopadu – posádka odchází, na Pankrácké pláni za okrajem modelu bitva (kouř, rány), Pražané vcházejí a začínají bořit.
+  - 1700: přehlídka posádky se salvou z mušket a výstřelem z děla na bastionu nad Vltavou (běžná domyšlená scéna).
+- Průvody hledají cestu mezi zdmi (mřížka 1,25 m), takže neprocházejí budovami.
+- Interiéry: v kapitulním chrámu, sv. Vavřinci (jen kolem 1080; v roce 1258 je opuštěný) a sv. Martinovi probíhá mše – kněz u oltáře zvedá ruce, ministranti, svíce, věřící klečí i stojí; se zvukem zní chorál s dozvukem. V roce 1420 jsou kostely prázdné, sv. Martin v roce 1700 je prachárna.
+- Aula 990: hoří ohniště (plameny, jiskry), družiníci sedí na lavicích, dvě služebné chodí kolem ohně, u ohně leží psi; se zvukem praská oheň. Dílna 990: plameny ve výhni a nístěji, jiskry a ťukání, kouř.
+- Efekty se hýbou jen při zapnutém Pohybu.
+
+== Skládací panel na mobilu (uprav52, panel_blok.js) ==
+- Tlačítko Nastavení ▴ / Skrýt ▾ vedle posuvníku roku. Na úzkém displeji (do 760 px) je panel ve výchozím stavu sbalený, zůstane jen posuvník roku a obraz se zvětší; rozbalený panel má nejvýš 46 % výšky a dá se posouvat. Volba se pamatuje.
+- Mlha, Zvuk, Prohlídka, Pohyb a Událost jsou samostatná skupina tlačítek, která se zalamuje.
+
+== Plynulý přechod, zima, rychlejší start, sv. Jan Stětí (uprav53–54) ==
+- Přechod mezi roky (prechod_blok.js): starý obraz se 1,6 s prolíná s novým; při posunu dopředu se u zaniklých staveb zvedne prach (v roce 1420 i kouř), u nových lehký prach ze stavby; vpravo nahoře se ukáže „Co se změnilo“ (nové a zaniklé stavby podle popisků modelu, při posunu zpět „Ještě stojí / Ještě nestojí“). Při tažení posuvníku čeká, až se zastaví. Při systémovém omezení animací se neprolíná.
+- Zima (zima_blok.js): padající sníh kolem kamery (jen při zapnutém Pohybu), ledové kry u břehů Vltavy, víc sněhu na střechách, venku asi o 40 % méně lidí a psů, drůbež a prasata jsou ve chlévě.
+- Rychlejší start (uprav53): osm největších textur kreslených kódem (2048 a 1024 px) se po prvním spuštění uloží do úložiště prohlížeče (IndexedDB, WebP) a při dalším otevření se jen načtou; při změně kódu se uložené textury samy zahodí. Ve zkušebním prohlížeči klesl čas do zobrazení z 13,3 s na 6,7 s. První otevření je stejně dlouhé jako dřív.
+- Sv. Jan Stětí (1380): po klepnutí na Sv. Jan Stětí probíhá uvnitř mše – kněz, ministranti, svíce, asi 14 věřících, se zvukem chorál. V roce 1420, 1700 a dnes je kostel bez lidí.

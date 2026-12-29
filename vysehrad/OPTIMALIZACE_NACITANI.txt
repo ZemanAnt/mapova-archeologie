@@ -1,0 +1,65 @@
+=== OPTIMALIZACE NAČÍTÁNÍ A VÝKONU (úprava index.html) ===
+
+Výchozí stav: index.html je jediný zdroj. Všechny datové soubory (geometrie, terén,
+Vavřinec, Martin, kapitula, gotika) se načítaly synchronně jeden po druhém a hlavní
+inicializace začínala až po jejich provedení. Textury se po prvním spuštění ukládají
+do IndexedDB (cache „rotunda-textury“), ale ukládání se spouštělo po pevných 5 s
+a na pomalejších zařízeních se nedokončilo.
+
+Provedené změny:
+
+1. Načítání skriptů
+   - Šest datových souborů je nyní <script async>. Jsou na sobě nezávislé (jen nastavují
+     window.GEO, TER, VAV, MAR, KAP, GOT), takže se stahují a provádějí průběžně.
+   - three.min.js a OrbitControls.js zůstávají synchronní a v původním pořadí.
+   - Hlavní inicializace čeká na promise DATAOK (všech 6 datových souborů). Pokud
+     některý soubor selže, počítá se jako dokončený a chyba se nezastaví celé načítání.
+   - Čtení textur z IndexedDB začíná už během stahování, takže se překrývá s přenosem.
+     Časový limit 3 s se týká jen této čtecí fáze, ne stahování.
+
+2. Stínová mapa
+   - Telefony a malé obrazovky (min. strana < 700 px) dostávají stínovou mapu 2048.
+     Dříve se nastavovala 4096 bez ohledu na zařízení, což na mobilech zbytečně
+     zatěžovalo GPU a paměť. Na desktopu a velkých obrazovkách zůstává 4096.
+
+3. Předpřipojení
+   - <link rel="preconnect"> na fonts.googleapis.com a fonts.gstatic.com zkracuje
+     čas do prvního vykreslení písma.
+
+Co se NEZMĚNILO:
+   - Vzhled scény, texty, ovládání, chování roků, ročních dob a výkladových karet.
+   - Datové soubory (geometrie, terén, modely, malby) jsou beze změny.
+
+Měření (headless Chrome se softwarovým GPU, 3 běhy na verzi, medián):
+   - Původní verze 12,9 s, nová verze 12,0 s do zmizení úvodního překryvu.
+     Všechna nová měření jsou nižší než medián původní verze. Hlavní přínos
+     je na reálné síti, kde se stahování a dekódování překrývají.
+   - Vizuální kontrola: první obrazovka a rok 1258 (malby se zobrazují stejně,
+     0,26 % pixelů se liší, jde o pohybující se mlhu a trávu).
+
+4. Dvoufázový progress bar
+   - Po stažení všech datových souborů se místo procent ukáže „Připravuji scénu…“,
+     dokud se nedokončí inicializace.
+
+5. Malby (malby.js) se načítají až na vyžádání
+   - Dříve se malby.js načetla 400 ms po startu, i když se v prvním pohledu
+     (rok 990, plain) nepoužije. Teď se načte až ve chvíli, kdy scéna potřebuje
+     obrazy (paintings → loadMal). Ověřeno: při startu se nenačte, v roce 1258 ano,
+     bez chyb.
+
+Konfigurace komprese na serveru (bez ní zůstává přenos ~11,9 MB):
+   Apache (.htaccess), vyžaduje mod_deflate:
+     AddOutputFilterByType DEFLATE text/html text/javascript application/javascript
+   nginx (v bloku server):
+     gzip on;
+     gzip_types text/html application/javascript text/javascript;
+     gzip_min_length 1024;
+   Předpokládané přenosy: index.html 0,59 MB → 0,21 MB, geometrie 1,22 MB → 0,71 MB,
+   malby.js 4,38 MB → 3,39 MB.
+
+Doporučení pro nasazení (největší úspora přenosu):
+   - Server má posílat soubory komprimované (gzip nebo brotli). Celek 11,9 MB se
+     komprimuje na cca 7,0 MB. Nejvíc ušetří geometrie a terén (cca 50 %).
+   - Největší soubor je malby.js (4,4 MB, WebP jako base64). Komprimuje se špatně
+     (na cca 3,4 MB) a načítá se až po spuštění scény. Případná další úspora:
+     uložit obrázky jako samostatné .webp soubory místo base64.
