@@ -57,62 +57,16 @@ html.embedded .print-info{display:none}
 <body>
 <header><div class="left"><a class="brand" href="/" aria-label="Zpět do atlasu Mapová archeologie"><img class="brand-img" src="/assets/logo-lma.svg" width="43" height="43" alt=""><span>← MAPOVÁ ARCHEOLOGIE</span></a><div><h1>Levý Hradec</h1><div class="meta">Žalov u Roztok · raně středověké hradiště · LiDAR model</div></div></div>
 <div class="actions"><a class="detail-facebook" href="https://www.facebook.com/mapovaarcheologie/" target="_blank" rel="noopener noreferrer" aria-label="Mapová archeologie na Facebooku"><span class="detail-f" aria-hidden="true">f</span>Facebook ↗</a><button id="glb" disabled>Stáhnout GLB</button><button id="html" disabled>Stáhnout offline HTML</button></div></header>
-<div id="stage"><div id="loading"><div><div id="status" role="status">Načítám skutečný 3D model Levý Hradec…</div><progress id="progress" max="24" value="0"></progress><div id="detail">Model se stahuje po menších částech. Může to chvíli trvat podle připojení.</div></div></div>
+<div id="stage"><div id="loading"><div><div id="status" role="status">Načítám skutečný 3D model Levý Hradec…</div><progress id="progress" max="24" value="0"></progress><div id="detail">Model se stahuje po menších částech. Může to chvíli trvat podle připojení.</div><button type="button" id="retry-model" hidden>Zkusit znovu</button></div></div>
 <iframe id="viewer" title="Interaktivní 3D model Levý Hradec" allow="fullscreen" allowfullscreen></iframe></div>
 <section class="print-info" aria-label="Soubor pro 3D tisk">
  <div class="print-description"><strong>Levý Hradec · model pro 3D tisk (STL)</strong><span>145,4 × 150 × 54,1 modelových jednotek · ZIP 7,75 MB · uzavřený model · před tiskem ověřte měřítko a náhled vrstev</span></div>
  <div class="print-actions"><span class="print-status" id="print-status" role="status" aria-live="polite">Ověřuji tiskový archiv…</span><button class="print-download" id="print-download" type="button" disabled>Stáhnout ZIP / STL (7,75 MB) ↓</button></div>
 </section>
 <footer>Podklad: dodaný export LiDAR3D s označením „LiDAR © ČÚZK“. GLB slouží pro 3D zobrazení, uzavřený tiskový model STL je dostupný jako archiv ZIP. Archiv je na webu uložen po částech, při stažení se automaticky spojí a ověří pomocí SHA-256. Před použitím ověřte měřítko a licenci zdrojových dat. Exportovaný soubor: levy_hradec_3d.html; původ dat dle exportu: LiDAR © ČÚZK. <a href="https://www.facebook.com/mapovaarcheologie/" target="_blank" rel="noopener noreferrer">Facebook ↗</a></footer>
+<script type="application/json" id="model-config">{"parts":[{"path":"/assets/levy-hradec/part-00.txt","bytes":820078},{"path":"/assets/levy-hradec/part-01.txt","bytes":820000},{"path":"/assets/levy-hradec/part-02.txt","bytes":820000},{"path":"/assets/levy-hradec/part-03.txt","bytes":820002},{"path":"/assets/levy-hradec/part-04.txt","bytes":820010},{"path":"/assets/levy-hradec/part-05.txt","bytes":820003},{"path":"/assets/levy-hradec/part-06.txt","bytes":820004},{"path":"/assets/levy-hradec/part-07.txt","bytes":820004},{"path":"/assets/levy-hradec/part-08.txt","bytes":820002},{"path":"/assets/levy-hradec/part-09.txt","bytes":820002},{"path":"/assets/levy-hradec/part-10.txt","bytes":820001},{"path":"/assets/levy-hradec/part-11.txt","bytes":820002},{"path":"/assets/levy-hradec/part-12.txt","bytes":820001},{"path":"/assets/levy-hradec/part-13.txt","bytes":820001},{"path":"/assets/levy-hradec/part-14.txt","bytes":820002},{"path":"/assets/levy-hradec/part-15.txt","bytes":820004},{"path":"/assets/levy-hradec/part-16.txt","bytes":820005},{"path":"/assets/levy-hradec/part-17.txt","bytes":820005},{"path":"/assets/levy-hradec/part-18.txt","bytes":820008},{"path":"/assets/levy-hradec/part-19.txt","bytes":820000},{"path":"/assets/levy-hradec/part-20.txt","bytes":820000},{"path":"/assets/levy-hradec/part-21.txt","bytes":820000},{"path":"/assets/levy-hradec/part-22.txt","bytes":820000},{"path":"/assets/levy-hradec/part-23.txt","bytes":218114}],"bytes":19078248,"sha256":"3599b5531d868538d3ed94c3752955a330ed9339c55b3580f23e3b463087665b","htmlName":"levy-hradec_3d_offline.html","glbName":"levy-hradec.glb"}</script>
+<script type="module" src="/assets/model-loader.mjs"></script>
 <script>
-const files=["/assets/levy-hradec/part-00.txt","/assets/levy-hradec/part-01.txt","/assets/levy-hradec/part-02.txt","/assets/levy-hradec/part-03.txt","/assets/levy-hradec/part-04.txt","/assets/levy-hradec/part-05.txt","/assets/levy-hradec/part-06.txt","/assets/levy-hradec/part-07.txt","/assets/levy-hradec/part-08.txt","/assets/levy-hradec/part-09.txt","/assets/levy-hradec/part-10.txt","/assets/levy-hradec/part-11.txt","/assets/levy-hradec/part-12.txt","/assets/levy-hradec/part-13.txt","/assets/levy-hradec/part-14.txt","/assets/levy-hradec/part-15.txt","/assets/levy-hradec/part-16.txt","/assets/levy-hradec/part-17.txt","/assets/levy-hradec/part-18.txt","/assets/levy-hradec/part-19.txt","/assets/levy-hradec/part-20.txt","/assets/levy-hradec/part-21.txt","/assets/levy-hradec/part-22.txt","/assets/levy-hradec/part-23.txt"];
-const frame=document.getElementById('viewer');
-const loading=document.getElementById('loading');
-const status=document.getElementById('status');
-const detail=document.getElementById('detail');
-const progress=document.getElementById('progress');
-const htmlButton=document.getElementById('html');
-const glbButton=document.getElementById('glb');
-let pageHTML='',pageURL='';
-function downloadBlob(blob,name){
-  const a=document.createElement('a'); const url=URL.createObjectURL(blob);
-  a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),30000);
-}
-htmlButton.addEventListener('click',()=>{if(pageHTML)downloadBlob(new Blob([pageHTML],{type:'text/html;charset=utf-8'}),'levy-hradec_3d_offline.html')});
-glbButton.addEventListener('click',()=>{
-  const mark='window.__GLB_B64="';
-  const start=pageHTML.indexOf(mark);
-  if(start<0){alert('Model GLB nelze v původním souboru najít.');return}
-  const from=start+mark.length,to=pageHTML.indexOf('"',from);
-  if(to<0){alert('Data modelu nejsou úplná.');return}
-  const raw=atob(pageHTML.slice(from,to));
-  const bytes=new Uint8Array(raw.length);
-  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
-  downloadBlob(new Blob([bytes],{type:'model/gltf-binary'}),'levy-hradec.glb');
-});
-async function start(){
-  try{
-    let completed=0;
-    const parts=await Promise.all(files.map(async path=>{
-      const r=await fetch(path);
-      if(!r.ok)throw new Error('Soubor '+path+' – HTTP '+r.status);
-      const s=await r.text();
-      progress.value=++completed;
-      detail.textContent='Staženo '+completed+' z '+files.length+' částí';
-      return s;
-    }));
-    pageHTML=parts.join('');
-    if(!pageHTML.startsWith('<!doctype html>')||!pageHTML.includes('window.__GLB_B64')||!pageHTML.includes('</html>'))throw new Error('Neúplná data 3D prohlížeče');
-    const blob=new Blob([pageHTML],{type:'text/html;charset=utf-8'});
-    pageURL=URL.createObjectURL(blob);
-    frame.addEventListener('load',()=>{loading.style.display='none'},{once:true});
-    frame.src=pageURL;
-    glbButton.disabled=false;htmlButton.disabled=false;
-    detail.textContent='Model načten. Pokud se prohlížeč zobrazuje, lze otáčet myší či dotykem.';
-  }catch(e){status.textContent='Model se nepodařilo načíst';detail.textContent=String(e);console.error(e)}
-}
-start();
 const printStatus=document.getElementById('print-status');
 const printButton=document.getElementById('print-download');
 let verifiedPrintManifest=null;
@@ -175,6 +129,5 @@ async function downloadPrintFile(){
 }
 printButton.addEventListener('click',downloadPrintFile);
 checkPrintFile();
-window.addEventListener('pagehide',()=>{if(pageURL)URL.revokeObjectURL(pageURL)});
 </script>
 </body></html>
