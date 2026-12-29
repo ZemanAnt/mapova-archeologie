@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0c2227">
 <title>Mapové studio | Mapová archeologie</title>
 <link rel="icon" href="/assets/logo-lma.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="/assets/vendor/leaflet/leaflet.css">
 <style>
 :root{--bg:#0c2227;--panel:#153136;--line:#425b59;--text:#f4f5eb;--muted:#bfd1ca;--gold:#dfb64b}
 *{box-sizing:border-box}html,body{height:100%;margin:0}body{font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--text)}
@@ -53,7 +53,7 @@ textarea{resize:vertical;min-height:64px;font:inherit}
 </style>
 </head>
 <body>
-<header><a class="brand" href="/"><img src="/assets/logo-lma.svg" alt="">Mapová archeologie</a><small>Mapové studio · 2.8.0 · Archaeological Spatial Intelligence</small><a href="/">← Atlas hradišť</a></header>
+<header><a class="brand" href="/"><img src="/assets/logo-lma.svg" alt="">Mapová archeologie</a><small>Mapové studio · 2.8.1 · Stability &amp; Integrity</small><a href="/">← Atlas hradišť</a></header>
 <main>
 <aside aria-label="Nástroje mapového studia">
 <h1>Mapové studio</h1><p class="muted">Archeologické mapování a dokumentace</p><div class="tabbar" role="tablist" aria-label="Nástroje"><button id="tab-maps" role="tab" aria-controls="panel-maps" aria-selected="true">Podklady</button><button id="tab-tools" role="tab" aria-controls="panel-tools" aria-selected="false">Analýza</button><button id="tab-atlas" role="tab" aria-controls="panel-atlas" aria-selected="false">Lokality</button><button id="tab-compare" role="tab" aria-controls="panel-compare" aria-selected="false">Porovnání</button><button id="tab-georef" role="tab" aria-controls="panel-georef" aria-selected="false">Plány</button><button id="tab-terrain" role="tab" aria-controls="panel-terrain" aria-selected="false">Terén</button><button id="tab-relief" role="tab" aria-controls="panel-relief" aria-selected="false">Anomálie</button><button id="tab-research" role="tab" aria-controls="panel-research" aria-selected="false">Výzkum</button><button id="tab-spatial" role="tab" aria-controls="panel-spatial" aria-selected="false">Prostor</button><button id="tab-project" role="tab" aria-controls="panel-project" aria-selected="false">Projekt</button></div><div id="panel-maps" role="tabpanel" aria-labelledby="tab-maps">
@@ -179,7 +179,7 @@ textarea{resize:vertical;min-height:64px;font:inherit}
 </aside>
 <div class="map-shell" id="mapShell"><div id="map" aria-label="Interaktivní mapa České republiky (A)"></div><div id="compareMap" aria-label="Srovnávací mapa (B)" hidden></div><div id="cmpLabelA" class="cmp-map-label" hidden></div><div id="cmpLabelB" class="cmp-map-label" hidden></div><div id="cmpCreditA" class="cmp-credit" hidden></div><div id="cmpCreditB" class="cmp-credit" hidden></div><div id="cmpDivider" class="cmp-divider" hidden><button class="cmp-handle" id="cmpHandle" type="button" role="slider" aria-label="Poloha dělicí čáry" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50">◀ ▶</button></div><div id="coords">WGS 84</div><div id="status" role="status" aria-live="polite">Vyberte podklad nebo načtěte GeoJSON.</div></div>
 </main>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/assets/vendor/leaflet/leaflet.js"></script>
 <script>
 (function(){
 "use strict";
@@ -202,6 +202,7 @@ var defaults={lat:49.82,lng:15.47,z:7,style:"osm",alpha:100};
 function parseHash(){try{var p=new URLSearchParams(location.hash.slice(1));var lat=Number(p.get("lat")),lng=Number(p.get("lng")),z=Number(p.get("z")),style=p.get("style");if(!p.has("lat")||!Number.isFinite(lat)||!Number.isFinite(lng)||!Number.isFinite(z)||Math.abs(lat)>90||Math.abs(lng)>180||z<2||z>19)return defaults;return{lat:lat,lng:lng,z:z,style:styleKeys.includes(style)?style:"osm",alpha:p.has("alpha")&&Number.isFinite(Number(p.get("alpha")))?Math.max(0,Math.min(100,Number(p.get("alpha")))):100}}catch(e){return defaults}}
 var hadSharedView=new URLSearchParams(location.hash.slice(1)).has('lat');
 var initial=parseHash(),initialCmpHash=location.hash;
+if(typeof window.L==="undefined"){say("Mapové studio nelze spustit: knihovna Leaflet není dostupná. Obnovte stránku.");$("baseStatus").textContent="Chybí knihovna mapového zobrazení.";return;}
 var map=L.map("map",{zoomControl:true,preferCanvas:true}).setView([initial.lat,initial.lng],initial.z);
 L.control.scale({metric:true,imperial:false}).addTo(map);
 var czBounds=L.latLngBounds([48.49,11.9],[51.12,19.05]);

@@ -2,6 +2,22 @@
 
 Web pro Cloudflare Pages, automatické publikování z větve `main` repozitáře `ZemanAnt/mapova-archeologie`.
 
+## Verze 2026.12.29 – Stability & Integrity
+
+Mapové studio 2.8.1. Změny a rozsah testů: [technický audit](docs/TECHNICKY_AUDIT_2026-12-29.md).
+Vývojový návrh před sloučením do produkční větve `main`.
+
+Ověření lokálně (Python 3 a Node.js 24, bez npm instalace):
+```sh
+python3 tests/check_site.py
+node --test tests/stability.test.mjs
+python3 -m http.server 8000
+```
+Statický server neobsluhuje Cloudflare Functions; API je nutné ověřit na preview nasazení.
+Mapy s externími podklady a online výšky nadále vyžadují internet.
+
+Samostatné [rekonstrukce Vyšehradu](vysehrad/) a [kaple Andělů strážných](lokality/) nejsou součástí 11 hradišť.
+
 ## Katalog hradišť
 
 | Lokalita | Stav | Vstup |
